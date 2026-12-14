@@ -1,4 +1,3 @@
-draft: true
 ---
 title: "Ce que la consignation électrique m'a appris sur le moindre privilège"
 description: "Article d'exemple : remplace-le par le tien. Il montre la mise en forme (titres, code, citation)."
