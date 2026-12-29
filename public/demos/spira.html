@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+</head>
+<body>
+<title>Atelier des glyphes</title>
+<meta name="claude:search" content="Un atelier pour converser avec une IA dans une langue construite de glyphes vectoriels : 144 concepts répartis autour d'un cercle, avec marques, négation, incertitude, sujet, temps et liens entre idées. Un message peut compter plusieurs cercles, et chaque réponse pousse en tige depuis le trait qu'elle reprend, y compris un trait ancien. Écriture au clavier ou au toucher, encres violette et turquoise sur fond de nuit, dans l'esprit des spirales Nomai et des logogrammes heptapodes.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, a touch of occasion: a quiet night, an alien script
+   IDEA a Nomai text wall: each message a cluster of glyphs, each reply a stem grown from the stroke it answers
+   PICTURE the living conversation vine, drawn at real pixel size
+   COLOUR night indigo ground (pale lavender stone by day), violet ink for you, turquoise for the AI
+   TYPE Sora 700 + Sora 400
+   LAYOUT laptop: vine panel left, composer right; phone: title, vine, composer */
+:root{color-scheme:light dark;--bg:light-dark(#e8e6f1,#0e0f1f);--field:light-dark(#f7f6fc,#16182e);--ink:light-dark(#1b1933,#ecebf8);--muted:light-dark(#55526d,#a9a6c6);--line:light-dark(#d2cee3,#2b2e4d);--me:light-dark(#5a43d6,#b5a6ff);--ai:light-dark(#0a7f62,#52dab4);--chip:light-dark(#ffffff,#1e2140);--err:light-dark(#b3261e,#ff9d91)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Sora,system-ui,sans-serif;overflow-x:clip}
+.band{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.top{padding-block:28px 18px;max-width:1240px;margin:0 auto}
+h1{font-weight:700;font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 10px}
+.lede{margin:0;max-width:64ch;color:var(--muted)}
+.status{display:inline-flex;align-items:center;gap:8px;margin-top:12px;font-size:13px;color:var(--muted)}
+.status i{width:8px;height:8px;border-radius:50%;background:var(--muted)}
+.status.on i{background:var(--ai)}
+.work{display:grid;gap:24px;padding-block:6px 48px;max-width:1240px;margin:0 auto}
+@media(min-width:900px){.work{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start}}
+.thr{position:relative;background:var(--field);border:1px solid var(--line);border-radius:18px;min-height:380px;overflow:hidden}
+.thr svg{display:block;width:100%}
+.tap{cursor:pointer}
+.hit{fill:none;stroke:transparent;pointer-events:stroke;cursor:pointer}
+path.on{stroke-width:5px}
+svg text{paint-order:stroke;stroke:var(--field);stroke-width:4px;font-family:Sora,system-ui,sans-serif;font-size:13px}
+.legend{font-size:13px;color:var(--muted);margin:10px 4px 0}
+.info{position:absolute;z-index:2;width:min(310px,calc(100% - 24px));background:var(--chip);border:1px solid var(--line);border-radius:12px;padding:12px 40px 12px 14px;box-shadow:0 6px 20px rgb(0 0 0/.18);font-size:14px;line-height:1.45}
+.info .ih{margin:0 0 6px;font-weight:600}
+.info .ib p{margin:3px 0 0;color:var(--muted)}
+.info .x{position:absolute;top:6px;right:6px;width:32px;height:32px;border:0;border-radius:8px;background:none;color:var(--muted);font-size:20px;cursor:pointer}
+.info .rb{margin-top:10px;font:600 14px Sora,system-ui,sans-serif;padding:8px 12px;min-height:38px;border-radius:9px;border:1px solid var(--me);background:none;color:var(--me);cursor:pointer}
+.comp{background:var(--field);border:1px solid var(--line);border-radius:18px;padding:18px}
+h2{font-size:16px;font-weight:600;margin:0}
+h3{font-size:18px;font-weight:600;margin:0}
+.lbl{display:block;font-size:13px;font-weight:600;color:var(--muted);margin:0 0 6px}
+.hint{font-size:13px;color:var(--muted);margin:6px 0 0}
+.tgt{margin:4px 0 8px;font-size:14px}
+.box{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.pill{font:14px Sora,system-ui,sans-serif;color:var(--ink);background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:5px 11px;min-height:36px;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.pill:hover{border-color:var(--me)}
+.pill[aria-pressed=true]{background:color-mix(in srgb,var(--me) 22%,var(--chip));border-color:var(--me)}
+#ancc .pill[aria-pressed=true]{background:color-mix(in srgb,var(--ai) 22%,var(--chip));border-color:var(--ai)}
+#fams .pill[data-l="1"]{background:color-mix(in srgb,var(--me) 14%,var(--chip));border-color:var(--me)}
+#fams .pill[data-l="2"]{background:color-mix(in srgb,var(--me) 28%,var(--chip));border-color:var(--me)}
+#fams .pill[data-l="3"]{background:color-mix(in srgb,var(--me) 44%,var(--chip));border-color:var(--me)}
+#fams .pill.cur,#vars .pill.cur{outline:2px solid var(--ink);outline-offset:1px}
+.pill:focus-visible,.btn:focus-visible,.linkb:focus-visible,.seg button:focus-visible{outline:2px solid var(--me);outline-offset:2px}
+.mk{width:22px;height:14px;flex:none;color:var(--me)}
+.fm{color:var(--muted);font-size:13px}
+.edrow{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;margin-top:10px}
+.ed{width:210px;height:210px;flex:none;border-radius:16px;outline:none;cursor:pointer}
+.ed:focus-visible{outline:2px solid var(--me)}
+.ed svg{width:100%;height:100%;display:block}
+.side{flex:1 1 200px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:0 6px 8px 0;vertical-align:middle}
+.seg button{border:0;background:var(--chip);padding:6px 10px;font:14px Sora,system-ui,sans-serif;color:var(--ink);min-height:36px;cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--me);color:var(--field)}
+ol.rd{margin:4px 0 0;padding-left:20px;font-size:14px;color:var(--muted)}
+ol.rd li.cur{color:var(--ink)}
+.row2{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin-top:10px}
+.note{color:var(--me);font-size:14px;margin:8px 0 0}
+.note:empty{display:none}
+.links{list-style:none;padding:0;margin:6px 0 0;font-size:14px}
+.links:empty{display:none}
+#q{width:100%;font:16px Sora,system-ui,sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--chip);color:var(--ink);margin:0 0 8px}
+#q:focus{outline:2px solid var(--me);outline-offset:1px}
+#sugg:empty{display:none}
+#sugg{margin-bottom:10px}
+.fams{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px 18px;margin-top:6px}
+fieldset{border:0;margin:0;padding:0}
+legend{font-size:13px;font-weight:600;color:var(--muted);padding:0;margin-bottom:6px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.btn{font:600 15px Sora,system-ui,sans-serif;border-radius:10px;padding:10px 16px;min-height:44px;cursor:pointer;border:1px solid var(--line);background:var(--chip);color:var(--ink)}
+.btn.main{background:var(--me);border-color:var(--me);color:var(--field)}
+.btn:active{transform:translateY(1px)}
+.err{color:var(--err);font-size:14px;margin:8px 0 0}
+.err:empty{display:none}
+details{margin-top:14px;font-size:14px}
+summary{cursor:pointer;font-weight:600;min-height:32px}
+details ul{padding-left:18px;margin:6px 0 0;color:var(--muted)}
+details li{margin:3px 0}
+kbd{font:13px Sora,system-ui,sans-serif;border:1px solid var(--line);border-radius:5px;padding:0 5px;background:var(--chip);color:var(--ink)}
+.tools{display:flex;gap:16px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-top:16px;padding-top:12px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+.tools label{display:inline-flex;gap:8px;align-items:center;cursor:pointer}
+.tools input{width:18px;height:18px;accent-color:var(--me)}
+.linkb{background:none;border:0;color:var(--muted);font:14px Sora,system-ui,sans-serif;text-decoration:underline;cursor:pointer;padding:6px 0;min-height:36px}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:no-preference){.spin{animation:spin 5s linear infinite}}
+</style>
+
+<header class="band"><div class="top">
+<h1>Atelier des glyphes</h1>
+<p class="lede">Une langue de concepts pondérés, écrite en vrilles. Un message tient en un ou plusieurs cercles ; chaque réponse pousse depuis le trait qu'elle reprend, même ancien.</p>
+<div class="status" id="st"><i></i><span>Connexion à Claude…</span></div>
+</div></header>
+
+<main class="band work">
+<section aria-label="Conversation">
+<div class="thr" id="thr"><svg id="tsv" role="img" aria-label="Conversation en glyphes"></svg>
+<div class="info" id="info" role="status" aria-live="polite" hidden><button class="x" id="ix" type="button" aria-label="Fermer">×</button><p class="ih" id="ih"></p><div class="ib" id="ib"></div><button class="rb" id="ireb" type="button" hidden>Rebondir sur ce trait</button></div></div>
+<p class="legend">Touche une tige pour voir à quoi elle répond, ou un trait pour le lire et rebondir dessus.</p>
+</section>
+
+<aside class="comp" id="comp" aria-label="Composer un message">
+<h2>Répondre à</h2>
+<p class="tgt"><span id="tgt"></span> <button type="button" class="linkb" id="tback" hidden>revenir au dernier glyphe</button></p>
+<div class="chips" id="ancc"></div>
+
+<div class="box">
+<div class="chips" id="tabs"></div>
+<div class="edrow">
+<div class="ed" id="ed" tabindex="0" role="group" aria-label="Cercle en cours. Au clavier : flèches pour se déplacer et doser, chiffres 1 à 6 pour les variantes, lettres pour chercher un concept."><svg id="psv" viewBox="-126 -126 252 252"></svg></div>
+<div class="side">
+<span class="lbl">Ce cercle</span>
+<div class="seg" role="group" aria-label="Sujet"><button type="button" data-sj="0">Aucun</button><button type="button" data-sj="1">Je</button><button type="button" data-sj="2">Tu</button><button type="button" data-sj="3">Nous</button></div>
+<div class="seg" role="group" aria-label="Temps"><button type="button" data-tp="1">Passé</button><button type="button" data-tp="0">Présent</button><button type="button" data-tp="2">Futur</button></div>
+<ol class="rd" id="rd"></ol>
+</div></div></div>
+
+<div class="box">
+<h3 id="sname"></h3><p class="hint" id="sfam"></p>
+<div class="chips" id="vars" style="margin-top:10px"></div>
+<div id="sctl">
+<div class="row2"><div class="seg" role="group" aria-label="Intensité"><button type="button" data-lv="0">Léger</button><button type="button" data-lv="1">Net</button><button type="button" data-lv="2">Fort</button></div><button type="button" class="pill" id="bneg">Négation</button><button type="button" class="pill" id="bunc">Incertain</button><button type="button" class="linkb" id="brm">Retirer</button></div>
+<div class="row2"><span class="lbl" style="margin:0">Lier</span><button type="button" class="pill" data-lk="vers">vers…</button><button type="button" class="pill" data-lk="mais">mais…</button><button type="button" class="pill" data-lk="car">car…</button></div>
+</div>
+<p class="note" id="lnote"></p>
+<ul class="links" id="lks"></ul>
+</div>
+
+<div class="box">
+<label for="q" class="lbl">Chercher parmi les 144 concepts</label>
+<input id="q" type="search" placeholder="silence, apprendre, peur…" autocomplete="off">
+<div class="chips" id="sugg"></div>
+<div class="fams" id="fams"></div>
+</div>
+
+<p class="err" id="err" role="alert"></p>
+<div class="row"><button class="btn main" id="send" type="button">Envoyer le message</button><button class="btn" id="clr" type="button">Tout effacer</button></div>
+<p class="err" id="retry" hidden><span id="rtx"></span> <button class="linkb" id="rtb" type="button">Relancer la réponse</button></p>
+
+<details id="kbd"><summary>Écrire au clavier</summary><ul>
+<li><kbd>←</kbd> <kbd>→</kbd> passer d'une direction à l'autre, <kbd>↑</kbd> <kbd>↓</kbd> renforcer ou affaiblir</li>
+<li><kbd>1</kbd> à <kbd>6</kbd> variante : point, crochet, fourche, anneau, barre, deux points</li>
+<li><kbd>Espace</kbd> ajouter ou retirer, <kbd>!</kbd> négation, <kbd>?</kbd> incertain</li>
+<li><kbd>/</kbd> <kbd>|</kbd> <kbd>.</kbd> lien vers, mais, car : une fois sur le premier concept, une fois sur le second</li>
+<li><kbd>@</kbd> sujet, <kbd>&lt;</kbd> passé, <kbd>&gt;</kbd> futur</li>
+<li><kbd>+</kbd> nouveau cercle, <kbd>[</kbd> <kbd>]</kbd> cercle précédent ou suivant</li>
+<li>Une lettre ouvre la recherche, <kbd>Entrée</kbd> place le concept, <kbd>Ctrl</kbd> + <kbd>Entrée</kbd> envoie</li>
+</ul></details>
+<details><summary>Mémo de lecture</summary><ul>
+<li>Direction : famille et concept. En haut Intention, à droite Pensée, en bas Ressenti, à gauche Monde.</li>
+<li>Bout du trait : point pour le sens de base, crochet précis ou personnel, fourche partagé, anneau chose, barre manque, deux points devenir.</li>
+<li>Trait tourné vers l'intérieur : négation. Pointillé : incertain. Longueur et épaisseur : intensité.</li>
+<li>Centre : vide aucun sujet, point plein je, anneau tu, deux points nous. Demi-arc à gauche passé, à droite futur.</li>
+<li>Courbes dans le cercle : flèche vers, barre mais, point car.</li>
+</ul></details>
+<div class="tools"><label><input type="checkbox" id="hide">Masquer les traductions</label><button class="linkb" id="reset" type="button">Nouvelle conversation</button></div>
+</aside>
+</main>
+
+<script>
+{
+const FAMS=[['Intention','en haut'],['Pensée','à droite'],['Ressenti','en bas'],['Monde','à gauche']];
+const VOC=[
+['Saluer','Se présenter','Accueillir','Nom','Au revoir','Retrouvailles'],['Demander','Préciser','Consulter','Question','Besoin','Chercher'],['Affirmer','Insister','Expliquer','Fait','Nuancer','Conclure'],['Proposer','Conseiller','Collaborer','Plan','Hésiter','Essayer'],['Accepter','Promettre','Accord','Règle','Tolérer','Adopter'],['Refuser','Interdire','Désaccord','Limite','Céder','Changer d’avis'],
+['Comprendre','Analyser','Enseigner','Sens','Confusion','Apprendre'],['Savoir','Expertise','Transmettre','Information','Ignorance','Découvrir'],['Doute','Soupçon','Débat','Hypothèse','Certitude','Vérifier'],['Curiosité','Intérêt','Jeu','Énigme','Ennui','Explorer'],['Idée','Intuition','Remue-méninges','Concept','Blocage','Imaginer'],['Mémoire','Souvenir','Histoire','Archive','Oubli','Se rappeler'],
+['Joie','Fierté','Fête','Cadeau','Tristesse','Soulagement'],['Gratitude','Admiration','Entraide','Don','Indifférence','Confiance'],['Calme','Sérénité','Harmonie','Refuge','Stress','Apaiser'],['Surprise','Émerveillement','Humour','Nouveauté','Routine','Choc'],['Inquiétude','Peur','Conflit','Danger','Sécurité','Colère'],['Enthousiasme','Passion','Énergie','Projet','Fatigue','Espoir'],
+['Langage','Mot','Dialogue','Texte','Silence','Traduction'],['Machine','IA','Réseau','Outil','Panne','Code'],['Humain','Personne','Société','Corps','Solitude','Grandir'],['Temps','Instant','Rythme','Date','Urgence','Changement'],['Création','Art','Atelier','Œuvre','Destruction','Construire'],['Lien','Amitié','Communauté','Maison','Distance','Rencontre']];
+const MK=['point','crochet','fourche','anneau','barre','deux points'];
+const MKS=['sens de base','précis ou personnel','partagé, à plusieurs','chose, objet','manque, limite','devenir, changement'];
+const SUBJ=['','je','tu','nous'],SUBJW=['','Je','Tu','Nous'],TENSEW=['','au passé','au futur'];
+const norm=s=>String(s==null?'':s).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[’']/g,"'").toLowerCase().trim();
+const IDX=new Map(),ALL=[];VOC.forEach((r,k)=>r.forEach((n,m)=>{IDX.set(norm(n),[k,m]);ALL.push({k,m,n,q:norm(n)})}));
+const U=360/28,D=Math.PI/180,LV=[35,65,95],MAX=7,MAXC=4,KEY='atelier-glyphes-v2',OLD='atelier-glyphes-v1';
+const ang=k=>(-90+(((k/6)|0)*7+k%6-2.5)*U)*D;
+const f=n=>n.toFixed(1),P=p=>f(p[0])+' '+f(p[1]);
+const pt=(cx,cy,r,a)=>[cx+r*Math.cos(a),cy+r*Math.sin(a)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const thr=$('thr'),tsv=$('tsv');
+const newC=()=>({c:{},s:0,t:0,l:[]});
+const word=x=>x>=80?'fort':x>=50?'net':'léger';
+const dots=x=>x>=80?'●●●':x>=50?'●●':'●';
+const lvOf=x=>x>=80?2:x>=50?1:0;
+const keysBy=c=>Object.keys(c.c).map(Number).sort((a,b)=>c.c[b].x-c.c[a].x);
+const vn=(c,k)=>VOC[k][c.c[k]?c.c[k].m:0];
+const cname=(c,k)=>{const e=c.c[k];return e?(e.n?'pas ':'')+VOC[k][e.m]+(e.u?' ?':''):VOC[k][0]};
+function topMsg(m){let b=null,mx=-1;(m.cs||[]).forEach((c,j)=>{for(const k in c.c)if(c.c[k].x>mx){mx=c.c[k].x;b={c:j,k:+k}}});return b}
+function readC(c){const ks=keysBy(c);if(!ks.length)return '';const pre=[SUBJW[c.s],TENSEW[c.t]].filter(Boolean).join(', ');
+  const ln=c.l.filter(l=>c.c[l.a]&&c.c[l.b]).map(l=>vn(c,l.a)+' '+l.t+' '+vn(c,l.b)).join(' · ');
+  return (pre?pre+' : ':'')+ks.map(k=>cname(c,k)+' '+dots(c.c[k].x)).join(' · ')+(ln?' · '+ln:'')}
+function wrap(t,n){const o=[];let l='';for(const x of String(t).split(/\s+/)){if(!x)continue;if(l&&(l+' '+x).length>n){o.push(l);l=x}else l=l?l+' '+x:x}if(l)o.push(l);return o}
+const SEED=()=>({who:'ai',cs:[{c:{0:{x:90,m:0,n:0,u:0},9:{x:70,m:0,n:0,u:0},18:{x:55,m:0,n:0,u:0}},s:1,t:0,l:[{a:9,b:18,t:'vers'}]},{c:{6:{x:65,m:5,n:0,u:0},22:{x:55,m:0,n:0,u:0}},s:2,t:2,l:[{a:6,b:22,t:'vers'}]}],p:null,an:null,tr:"Bonjour. J'ai très envie d'explorer cette langue avec toi. Bientôt, tu sauras t'en servir pour créer."});
+let state={msgs:[SEED()],hide:false},comp={cs:[newC()],ci:0,sel:9,link:null},replyTo=null,busy=false,pending=false,simOnly=false,query='',sres=[],sample,lastW=0,resetArm=null;
+const curC=()=>comp.cs[comp.ci];
+
+function markAt(m,p,u,col,sz,x){const q=[-u[1],u[0]],A=(a,b)=>[p[0]+u[0]*a+q[0]*b,p[1]+u[1]*a+q[1]*b],st=`style="stroke:${col}" fill="none" stroke-linecap="round"`;
+  if(m===1)return `<path d="M${P(p)}Q${P(A(sz*1.5,sz*.3))} ${P(A(sz*.6,sz*1.25))}" ${st} stroke-width="1.6"/>`;
+  if(m===2)return `<path d="M${P(p)}L${P(A(sz*1.1,sz*.85))}M${P(p)}L${P(A(sz*1.1,-sz*.85))}" ${st} stroke-width="1.6"/>`;
+  if(m===3){const c=A(sz*.7,0);return `<circle cx="${f(c[0])}" cy="${f(c[1])}" r="${f(sz*.7)}" ${st} stroke-width="1.5"/>`}
+  if(m===4)return `<path d="M${P(A(0,-sz))}L${P(A(0,sz))}" ${st} stroke-width="2"/>`;
+  if(m===5)return [sz*.62,-sz*.62].map(b=>{const c=A(sz*.35,b);return `<circle cx="${f(c[0])}" cy="${f(c[1])}" r="${f(sz*.38)}" style="fill:${col}"/>`}).join('');
+  return `<circle cx="${f(p[0])}" cy="${f(p[1])}" r="${f(sz*.32+(x||65)/70)}" style="fill:${col}"/>`}
+const icon=m=>`<svg class="mk" viewBox="0 0 22 14" aria-hidden="true"><path d="M2 7H12" style="stroke:currentColor" stroke-width="1.6" stroke-linecap="round"/>${markAt(m,[12,7],[1,0],'currentColor',4,65)}</svg>`;
+
+function glyph(cx,cy,R,L,C,col){
+  const st=`style="stroke:${col}"`,fl=`style="fill:${col}"`,sz=Math.max(3.6,R*.13);let s='';const ends={};
+  for(let g=0;g<4;g++){const a0=(-90+(g*7-3)*U)*D,a1=(-90+(g*7+3)*U)*D;s+=`<path d="M${P(pt(cx,cy,R,a0))}A${R} ${R} 0 0 1 ${P(pt(cx,cy,R,a1))}" fill="none" ${st} stroke-width="1.8" stroke-linecap="round" opacity=".75"/>`}
+  const r0=R*.16;
+  if(C.s===1)s+=`<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(r0)}" ${fl}/>`;
+  else if(C.s===2)s+=`<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(r0)}" fill="none" ${st} stroke-width="1.6"/>`;
+  else if(C.s===3)s+=[-1,1].map(d=>`<circle cx="${f(cx+d*r0*.95)}" cy="${f(cy)}" r="${f(r0*.62)}" ${fl}/>`).join('');
+  else s+=`<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(r0)}" ${fl} opacity=".2"/>`;
+  if(C.t){const rr=R*.58,a0=(C.t===1?115:-65)*D,a1=(C.t===1?245:65)*D;s+=`<path d="M${P(pt(cx,cy,rr,a0))}A${f(rr)} ${f(rr)} 0 0 1 ${P(pt(cx,cy,rr,a1))}" fill="none" ${st} stroke-width="1.5" opacity=".65"/>`}
+  for(const l of C.l||[]){if(!C.c[l.a]||!C.c[l.b])continue;
+    const A=pt(cx,cy,R*.94,ang(l.a)),B=pt(cx,cy,R*.94,ang(l.b)),Q=[cx+(A[0]+B[0]-2*cx)*.2,cy+(A[1]+B[1]-2*cy)*.2],M=[.25*A[0]+.5*Q[0]+.25*B[0],.25*A[1]+.5*Q[1]+.25*B[1]],tl=Math.hypot(B[0]-A[0],B[1]-A[1])||1,nx=-(B[1]-A[1])/tl,ny=(B[0]-A[0])/tl;
+    s+=`<path d="M${P(A)}Q${P(Q)} ${P(B)}" fill="none" ${st} stroke-width="1.3" opacity=".8"/>`;
+    if(l.t==='vers'){const ul=Math.hypot(B[0]-Q[0],B[1]-Q[1])||1,a=[(B[0]-Q[0])/ul,(B[1]-Q[1])/ul],h=sz*1.2;s+=`<path d="M${f(B[0]-a[0]*h-a[1]*h*.7)} ${f(B[1]-a[1]*h+a[0]*h*.7)}L${P(B)}L${f(B[0]-a[0]*h+a[1]*h*.7)} ${f(B[1]-a[1]*h-a[0]*h*.7)}" fill="none" ${st} stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>`}
+    else if(l.t==='mais')s+=`<path d="M${f(M[0]-nx*sz*1.2)} ${f(M[1]-ny*sz*1.2)}L${f(M[0]+nx*sz*1.2)} ${f(M[1]+ny*sz*1.2)}" ${st} stroke-width="1.8" stroke-linecap="round"/>`;
+    else s+=`<circle cx="${f(M[0])}" cy="${f(M[1])}" r="${f(sz*.55)}" ${fl}/>`}
+  for(let k=0;k<24;k++){
+    const e=C.c[k],a=ang(k);
+    if(!e){s+=`<circle cx="${f(cx+(R+5)*Math.cos(a))}" cy="${f(cy+(R+5)*Math.sin(a))}" r="1.3" ${fl} opacity=".35"/>`;continue}
+    const x=e.x,p0=pt(cx,cy,R,a);let p1,p2;
+    if(e.n){const l=R*.2+R*.32*x/100;p1=pt(cx,cy,R-l*.55,a-.07);p2=pt(cx,cy,R-l,a+.06)}
+    else{const l=L*x/100,ea=a+.06+.16*x/100;p1=pt(cx,cy,R+l*.62,a-.05);p2=pt(cx,cy,R+l,ea)}
+    const d=`M${P(p0)}Q${P(p1)} ${P(p2)}`,ul=Math.hypot(p2[0]-p1[0],p2[1]-p1[1])||1;
+    s+=`<path d="${d}" data-tv="${k}" fill="none" ${st} stroke-width="${f(1+x/24)}" stroke-linecap="round"${e.u?' stroke-dasharray="3 4"':''}/>`;
+    if(x>55&&!e.n){const m=[.25*p0[0]+.5*p1[0]+.25*p2[0],.25*p0[1]+.5*p1[1]+.25*p2[1]],q=pt(cx,cy,R+L*x/100*.82,a-.2);s+=`<path d="M${P(m)}L${P(q)}" ${st} stroke-width="1.1" stroke-linecap="round" opacity=".6"/>`}
+    s+=markAt(e.m,p2,[(p2[0]-p1[0])/ul,(p2[1]-p1[1])/ul],col,sz,x);
+    s+=`<path class="hit" data-k="${k}" d="${d}" stroke-width="16"/>`;
+    const E=e.n?pt(cx,cy,R+4,a):p2;ends[k]={x:E[0],y:E[1],a:Math.atan2(E[1]-cy,E[0]-cx)}}
+  return{s,ends}}
+
+function target(){const ms=state.msgs;if(replyTo){const m=ms[replyTo.i];if(m&&m.cs[replyTo.c]&&m.cs[replyTo.c].c[replyTo.k])return replyTo;replyTo=null}
+  for(let i=ms.length-1;i>=0;i--)if(ms[i].who==='ai'){const t=topMsg(ms[i]);if(t)return{i,...t}}
+  const t=topMsg(ms[ms.length-1]);return t?{i:ms.length-1,...t}:null}
+
+function drawThread(){
+  const W=Math.max(300,thr.clientWidth||360),big=W>560,R=big?36:30,L=big?50:40,ext=R+L+12,gap=14,cx=W/2,capW=Math.min(W-84,480),cpl=Math.max(20,Math.floor(capW/7.4));
+  const list=state.msgs.map((m,i)=>({m,i}));if(pending)list.push({m:{who:'ai',cs:[newC()],p:state.msgs.length-1,an:null,pending:true},i:state.msgs.length});
+  const pos=[],tg=busy?null:target();let y=20,under='',out='';
+  for(const {m,i} of list){
+    const col=m.who==='me'?'var(--me)':'var(--ai)',n=m.cs.length,cols=Math.max(1,Math.min(n,Math.floor((W-36+gap)/(2*ext+gap)))),rows=Math.ceil(n/cols),centers=[],ends=[];
+    for(let j=0;j<n;j++){const r=(j/cols)|0,cc=j%cols,inRow=Math.min(cols,n-r*cols),rw=inRow*2*ext+(inRow-1)*gap;centers.push([cx-rw/2+ext+cc*(2*ext+gap),y+ext+r*(2*ext+6)])}
+    centers.forEach(([gx,gy],j)=>{
+      if(m.pending){out+=`<g class="spin" style="transform-origin:${f(gx)}px ${f(gy)}px"><circle cx="${f(gx)}" cy="${f(gy)}" r="${R}" fill="none" style="stroke:${col}" stroke-width="1.8" stroke-dasharray="5 8"/></g>`;ends.push({});return}
+      const g=glyph(gx,gy,R,L,m.cs[j],col);ends.push(g.ends);
+      out+=`<g data-i="${i}" data-c="${j}"${m.who==='ai'?' class="tap"':''}><rect x="${f(gx-ext)}" y="${f(gy-ext)}" width="${f(2*ext)}" height="${f(2*ext)}" fill="transparent"/>${g.s}</g>`;
+      if(j&&centers[j-1][1]===gy){const A=pt(centers[j-1][0],centers[j-1][1],R,45*D),B=pt(gx,gy,R,135*D);under+=`<path d="M${P(A)}C${f(A[0]+18)} ${f(A[1]+30)} ${f(B[0]-18)} ${f(B[1]+30)} ${P(B)}" fill="none" style="stroke:${col}" stroke-width="1.2" stroke-dasharray="2 4" opacity=".7"/>`}});
+    if(m.p!=null&&pos[m.p]){const pp=pos[m.p],pm=state.msgs[m.p],an=m.an&&pp.ends[m.an.c]&&pp.ends[m.an.c][m.an.k]?m.an:topMsg(pm),E=an&&pp.ends[an.c]&&pp.ends[an.c][an.k];
+      if(E){const left=E.x<cx,lane=Math.min(3,Math.max(0,i-m.p-1))*7,sx=left?12+lane:W-12-lane,sa=(left?-135:-45)*D,S=pt(centers[0][0],centers[0][1],R,sa),c1=[E.x+(left?-1:1)*Math.max(Math.abs(Math.cos(E.a)),.6)*40,E.y+Math.min(Math.sin(E.a),.2)*40],yA=pp.mid,yB=Math.max(yA,y-30);
+        const ds=`M${f(E.x)} ${f(E.y)}C${P(c1)} ${sx} ${f(yA-50)} ${sx} ${f(yA)}L${sx} ${f(yB)}C${sx} ${f(yB+50)} ${f(S[0]+Math.cos(sa)*50)} ${f(S[1]+Math.sin(sa)*50)} ${P(S)}`;
+        under+=`<path d="${ds}" data-sv="${i}" fill="none" style="stroke:${col}" stroke-width="1.8" stroke-linecap="round" opacity=".85"/><circle cx="${f(E.x)}" cy="${f(E.y)}" r="7" fill="none" style="stroke:${col}" stroke-width="1.3"/><path class="hit" data-s="${i}" d="${ds}" stroke-width="18"/>`}}
+    let ty=y+rows*(2*ext+6)+8;const t0=ty,pm=m.p!=null?state.msgs[m.p]:null,an=m.an&&pm&&pm.cs[m.an.c]&&pm.cs[m.an.c].c[m.an.k]?vn(pm.cs[m.an.c],m.an.k):'';
+    const hd=m.pending?"L'IA compose…":`n°${i+1} · ${m.who==='me'?'Toi':'IA'+(m.sim?' (simulée)':'')}`+(an?(m.p===i-1?' · répond à ':` · rebond sur n°${m.p+1}, `)+an:'');
+    out+=`<text x="${f(cx)}" y="${f(ty)}" text-anchor="middle" font-weight="600" style="fill:${col}">${esc(hd)}</text>`;
+    let lines=[];
+    if(!m.pending){const rd=m.cs.flatMap((c,j)=>wrap((n>1?(j+1)+'. ':'')+readC(c),cpl)).map(t=>[t,'var(--muted)']);
+      lines=m.who==='ai'?(state.hide&&!m.open?[['Touche un cercle pour révéler la traduction','var(--muted)']]:wrap(m.tr||'',cpl).map(t=>[t,'var(--ink)']).concat(rd)):rd}
+    for(const [t,c] of lines){ty+=19;out+=`<text x="${f(cx)}" y="${f(ty)}" text-anchor="middle" style="fill:${c}">${esc(t)}</text>`}
+    pos[i]={ends,mid:(t0+ty)/2};y=ty+40}
+  if(tg&&pos[tg.i]&&pos[tg.i].ends[tg.c]&&pos[tg.i].ends[tg.c][tg.k]){const E=pos[tg.i].ends[tg.c][tg.k];out+=`<circle cx="${f(E.x)}" cy="${f(E.y)}" r="11" fill="none" style="stroke:var(--me)" stroke-width="1.6" stroke-dasharray="3 3" pointer-events="none"/>`}
+  tsv.setAttribute('viewBox',`0 0 ${W} ${f(y)}`);tsv.setAttribute('height',f(y));tsv.innerHTML=under+out;hideInfo()}
+
+function stemInfo(i){const m=state.msgs[i];if(!m||m.p==null)return null;const p=state.msgs[m.p];if(!p)return null;
+  const an=m.an&&p.cs[m.an.c]&&p.cs[m.an.c].c[m.an.k]?m.an:topMsg(p);if(!an)return null;
+  const pc=p.cs[an.c],pe=pc.c[an.k],me=m.who==='me',direct=m.p===i-1,all=[];m.cs.forEach(c=>keysBy(c).forEach(k=>all.push([k,c.c[k],c])));
+  const ints=all.filter(a=>a[0]<6),main=all.slice().sort((a,b)=>b[1].x-a[1].x)[0];
+  const L=[`Concept visé : ${vn(pc,an.k)} (famille ${FAMS[(an.k/6)|0][0]}), ${word(pe.x)} dans ${p.who==='me'?'ton':"le"} glyphe n°${m.p+1}${p.who==='me'?'':" de l'IA"}.`];
+  if(main)L.push(ints.length?`Intention : ${ints.map(a=>cname(a[2],a[0])+' ('+word(a[1].x)+')').join(', ')}.`:`Intention : aucune marquée, le message parle surtout ${de(cname(main[2],main[0]))}.`);
+  if(ints.length&&main&&main[0]>=6)L.push(`Idée dominante : ${cname(main[2],main[0])} (${word(main[1].x)}).`);
+  if(m.cs.length>1)L.push(`${m.cs.length} cercles, lus dans l'ordre.`);
+  return{col:me?'var(--me)':'var(--ai)',h:`${me?(direct?'Tu réponds à':'Tu rebondis sur'):(direct?"L'IA répond à":"L'IA rebondit sur")} « ${vn(pc,an.k)} »`,L}}
+function de(n){return /^[aeiouyhâàéèêëîïôœû]/i.test(n)?"d'"+n:'de '+n}
+function tendrilInfo(i,c,k){const m=state.msgs[i],C=m&&m.cs[c],e=C&&C.c[k];if(!e)return null;const F=(k/6)|0;
+  const L=[e.m?`Trait ${MK[e.m]} sur ${VOC[k][0]} : ${MKS[e.m]}.`:'Sens de base de cette direction.',`Famille ${FAMS[F][0]}, ${FAMS[F][1]} du cercle. Intensité ${e.x} sur 100.`];
+  if(e.n)L.push("Trait tourné vers l'intérieur : négation.");if(e.u)L.push('Trait en pointillé : incertain.');
+  C.l.filter(l=>(l.a===k||l.b===k)&&C.c[l.a]&&C.c[l.b]).forEach(l=>L.push(`Lien : ${vn(C,l.a)} ${l.t} ${vn(C,l.b)}.`));
+  const sub=[SUBJW[C.s],TENSEW[C.t]].filter(Boolean).join(', ');if(sub)L.push(`Ce cercle : ${sub}.`);
+  state.msgs.forEach((n,j)=>{if(n.p===i&&n.an&&n.an.c===c&&n.an.k===k)L.push(`Le n°${j+1} part de ce trait.`)});
+  return{col:m.who==='me'?'var(--me)':'var(--ai)',h:`${cname(C,k)} · ${word(e.x)}`,L}}
+function showInfo(inf,e,sel,reb){const box=$('info'),r=thr.getBoundingClientRect();
+  $('ih').textContent=inf.h;$('ih').style.color=inf.col;
+  $('ib').replaceChildren(...inf.L.map(t=>{const p=document.createElement('p');p.textContent=t;return p}));
+  const rb=$('ireb');rb.hidden=!reb||busy;rb.onclick=()=>{replyTo=reb;hideInfo();renderComp();drawThread();if(innerWidth<900)$('comp').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})};
+  tsv.querySelectorAll('path.on').forEach(p=>p.classList.remove('on'));const v=tsv.querySelector(sel);if(v)v.classList.add('on');
+  box.hidden=false;const w=box.offsetWidth,h=box.offsetHeight,x=e.clientX-r.left,y=e.clientY-r.top;
+  box.style.left=Math.min(Math.max(12,x-w/2),r.width-w-12)+'px';box.style.top=(y+16+h>r.height-12?Math.max(12,y-h-16):y+16)+'px'}
+function hideInfo(){$('info').hidden=true;tsv.querySelectorAll('path.on').forEach(p=>p.classList.remove('on'))}
+
+function renderComp(){
+  const tg=target(),tm=tg&&state.msgs[tg.i];
+  $('tgt').textContent=tm?`n°${tg.i+1} (${tm.who==='me'?'toi':'IA'}), sur « ${vn(tm.cs[tg.c],tg.k)} »`:'le début';
+  $('tback').hidden=!replyTo;
+  $('ancc').innerHTML=tm?tm.cs.flatMap((c,j)=>keysBy(c).map(k=>`<button type="button" class="pill" data-ac="${j}:${k}" aria-pressed="${tg.c===j&&tg.k===k}">${esc(vn(c,k))}${tm.cs.length>1?' · '+(j+1):''}</button>`)).join(''):'';
+  $('tabs').innerHTML=comp.cs.map((c,j)=>`<button type="button" class="pill" data-tab="${j}" aria-pressed="${j===comp.ci}">Cercle ${j+1}</button>`).join('')+(comp.cs.length<MAXC?'<button type="button" class="pill" data-tab="+">+ Cercle</button>':'')+(comp.cs.length>1?'<button type="button" class="linkb" data-tab="x">Retirer ce cercle</button>':'');
+  const C=curC(),R=56,s=comp.sel,a=ang(s),e=C.c[s];
+  let g=glyph(0,0,R,56,C,'var(--me)').s;const tip=pt(0,0,R-5,a),b1=pt(0,0,R-16,a-.14),b2=pt(0,0,R-16,a+.14);
+  g+=`<path d="M${P(tip)}L${P(b1)}L${P(b2)}Z" style="fill:var(--ink)"/>`;
+  if(comp.link){const o=pt(0,0,R,ang(comp.link.a));g+=`<circle cx="${f(o[0])}" cy="${f(o[1])}" r="8" fill="none" style="stroke:var(--ink)" stroke-dasharray="2 3"/>`}
+  $('psv').innerHTML=g;
+  $('rd').innerHTML=comp.cs.map((c,j)=>`<li${j===comp.ci?' class="cur"':''}>${esc(readC(c)||'vide')}</li>`).join('');
+  document.querySelectorAll('[data-sj]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.sj===C.s));
+  document.querySelectorAll('[data-tp]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.tp===C.t));
+  $('sname').textContent=e?cname(C,s):VOC[s][0];
+  $('sfam').textContent=`${FAMS[(s/6)|0][0]}, ${FAMS[(s/6)|0][1]} · `+(e?`trait ${MK[e.m]} : ${MKS[e.m]}`:'direction vide : choisis une variante pour l’ajouter');
+  $('vars').innerHTML=VOC[s].map((n,m)=>`<button type="button" class="pill${e&&e.m===m?' cur':''}" data-var="${m}" aria-pressed="${!!e&&e.m===m}">${icon(m)}${esc(n)}</button>`).join('');
+  $('sctl').hidden=!e;
+  if(e){document.querySelectorAll('[data-lv]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.lv===lvOf(e.x)));$('bneg').setAttribute('aria-pressed',!!e.n);$('bunc').setAttribute('aria-pressed',!!e.u);
+    document.querySelectorAll('[data-lk]').forEach(b=>b.setAttribute('aria-pressed',!!comp.link&&comp.link.t===b.dataset.lk))}
+  $('lnote').textContent=comp.link?`Lien « ${comp.link.t} » depuis ${vn(C,comp.link.a)} : choisis le second concept de ce cercle.`:'';
+  $('lks').innerHTML=C.l.filter(l=>C.c[l.a]&&C.c[l.b]).map(l=>`<li>${esc(vn(C,l.a)+' '+l.t+' '+vn(C,l.b))} <button type="button" class="linkb" data-rl="${C.l.indexOf(l)}" aria-label="Retirer ce lien">retirer</button></li>`).join('');
+  document.querySelectorAll('#fams .pill').forEach(b=>{const k=+b.dataset.k,x=C.c[k];b.dataset.l=x?lvOf(x.x)+1:0;b.setAttribute('aria-pressed',!!x);b.querySelector('.nm').textContent=x?VOC[k][x.m]:VOC[k][0];b.classList.toggle('cur',k===s)})}
+function renderAll(){drawThread();renderComp();$('hide').checked=!!state.hide}
+function renderSugg(){const q=query;sres=q?ALL.filter(a=>a.q.includes(q)).sort((a,b)=>(a.q.startsWith(q)?0:1)-(b.q.startsWith(q)?0:1)||a.q.length-b.q.length).slice(0,6):[];
+  $('sugg').innerHTML=sres.map(a=>`<button type="button" class="pill" data-sg="${ALL.indexOf(a)}">${icon(a.m)}${esc(a.n)}${a.m?`<span class="fm">${esc(VOC[a.k][0])}</span>`:''}</button>`).join('')}
+const err=t=>{$('err').textContent=t};
+function full(){if(Object.keys(curC().c).length>=MAX){err(`${MAX} concepts au maximum par cercle.`);return true}return false}
+function pick(k){const C=curC();if(comp.link){finishLink(k);return}comp.sel=k;if(!C.c[k]&&!full()){C.c[k]={x:65,m:0,n:0,u:0};err('')}renderComp()}
+function setVar(m){const C=curC(),k=comp.sel;if(!C.c[k]){if(full())return;C.c[k]={x:65,m,n:0,u:0}}else C.c[k].m=m;err('');renderComp()}
+function setLv(j){const e=curC().c[comp.sel];if(e){e.x=LV[j];renderComp()}}
+function level(d){const C=curC(),k=comp.sel,e=C.c[k];if(!e){if(d>0&&!full())C.c[k]={x:35,m:0,n:0,u:0};renderComp();return}const j=lvOf(e.x)+d;if(j<0)rm();else{e.x=LV[Math.min(2,j)];renderComp()}}
+function tog(p){const e=curC().c[comp.sel];if(e){e[p]=e[p]?0:1;renderComp()}}
+function rm(){const C=curC(),k=comp.sel;delete C.c[k];C.l=C.l.filter(l=>l.a!==k&&l.b!==k);if(comp.link&&comp.link.a===k)comp.link=null;renderComp()}
+function startLink(t){const C=curC(),k=comp.sel;if(comp.link&&comp.link.t===t){comp.link=null;renderComp();return}if(!C.c[k]){err("Choisis d'abord un concept présent dans le cercle.");return}comp.link={t,a:k};err('');renderComp()}
+function finishLink(k){const C=curC(),Lk=comp.link;comp.link=null;comp.sel=k;
+  if(!C.c[k]||k===Lk.a){err('Le second concept doit être un autre concept déjà présent dans ce cercle.');renderComp();return}
+  C.l=C.l.filter(l=>!((l.a===Lk.a&&l.b===k)||(l.a===k&&l.b===Lk.a)));if(C.l.length>=4){err('4 liens au maximum par cercle.');renderComp();return}
+  C.l.push({a:Lk.a,b:k,t:Lk.t});err('');renderComp()}
+function linkKey(t){if(comp.link&&comp.link.t===t)finishLink(comp.sel);else startLink(t)}
+function addCircle(){if(comp.cs.length>=MAXC){err(`${MAXC} cercles au maximum par message.`);return}comp.cs.push(newC());comp.ci=comp.cs.length-1;comp.link=null;err('');renderComp()}
+function rmCircle(){if(comp.cs.length<2)return;comp.cs.splice(comp.ci,1);comp.ci=Math.max(0,comp.ci-1);comp.link=null;renderComp()}
+function goCircle(d){comp.ci=(comp.ci+d+comp.cs.length)%comp.cs.length;comp.link=null;renderComp()}
+function place(it){const C=curC();if(!C.c[it.k]&&full())return;if(C.c[it.k])C.c[it.k].m=it.m;else C.c[it.k]={x:65,m:it.m,n:0,u:0};
+  $('q').value='';query='';renderSugg();err('');if(comp.link)finishLink(it.k);else{comp.sel=it.k;renderComp()}$('ed').focus()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+function valid(d){return d&&Array.isArray(d.msgs)&&d.msgs.length>0&&d.msgs.every(m=>m&&(m.who==='me'||m.who==='ai')&&Array.isArray(m.cs)&&m.cs.length>0&&m.cs.every(c=>c&&c.c&&typeof c.c==='object'&&Array.isArray(c.l)))}
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(valid(d))return d}catch(e){}
+  try{const o=JSON.parse(localStorage.getItem(OLD)||'null');if(o&&Array.isArray(o.msgs)&&o.msgs.length&&o.msgs.every(m=>m&&m.v&&typeof m.v==='object')){
+    const d={hide:!!o.hide,msgs:o.msgs.map((m,i)=>{const c=newC();for(const k in m.v)if(+k>=0&&+k<24)c.c[k]={x:+m.v[k]||65,m:0,n:0,u:0};return{who:m.who==='me'?'me':'ai',cs:[c],p:i?i-1:null,an:m.anchor!=null&&i?{c:0,k:+m.anchor}:null,tr:m.tr,sim:m.sim}})};if(valid(d))return d}}catch(e){}return null}
+function setStatus(){const on=!!sample&&!simOnly;$('st').classList.toggle('on',on);$('st').querySelector('span').textContent=sample===undefined&&!simOnly?'Connexion à Claude…':on?'Les réponses sont écrites par Claude':"Réponses simulées : Claude n'est pas joignable ici"}
+function toEnd(){const r=thr.getBoundingClientRect();window.scrollTo({top:Math.max(0,scrollY+r.bottom-innerHeight*.85),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
+
+function fmtC(c){const pre=[c.s?'sujet '+SUBJ[c.s]:'',c.t?(c.t===1?'passé':'futur'):''].filter(Boolean).join(', ');
+  const cs=keysBy(c).map(k=>{const e=c.c[k];return (e.n?'pas ':'')+VOC[k][e.m]+(e.u?' (incertain)':'')+' '+e.x}).join(', ');
+  const ls=c.l.filter(l=>c.c[l.a]&&c.c[l.b]).map(l=>vn(c,l.a)+' '+l.t+' '+vn(c,l.b)).join(', ');
+  return `[${pre?pre+' ; ':''}${cs}${ls?' ; liens : '+ls:''}]`}
+function prompt(){const ms=state.msgs,from=Math.max(0,ms.length-14);
+  const h=ms.slice(from).map((m,j)=>{const i=from+j,p=m.p!=null?ms[m.p]:null,an=m.an&&p&&p.cs[m.an.c]&&p.cs[m.an.c].c[m.an.k]?vn(p.cs[m.an.c],m.an.k):'';
+    return `n°${i+1} ${m.who==='me'?'Humain':'IA'}${an?` (répond au n°${m.p+1}, sur « ${an} »)`:''} : ${m.cs.map(fmtC).join(' puis ')}${m.who==='ai'&&m.tr?` — traduction affichée : « ${m.tr} »`:''}`}).join('\n');
+  return `Tu participes à une expérience de langue construite : on ne communique qu'en glyphes.
+Un message contient 1 à 4 cercles, lus dans l'ordre comme des phrases. Un cercle contient 1 à 7 concepts, chacun avec une intensité de 1 à 100 (35 léger, 65 net, 95 fort), et peut porter :
+- un sujet : "je" (celui qui écrit le message), "tu" (l'autre), "nous", ou aucun ;
+- un temps : "passé", "présent" ou "futur" ;
+- pour chaque concept : "negation" (pas X) et "incertain" ;
+- des liens entre deux concepts du même cercle : "vers" (A agit sur B ou mène à B), "mais" (A s'oppose à B), "car" (A parce que B).
+Un cercle ne peut contenir qu'un seul concept par ligne du vocabulaire ci-dessous (une ligne = une direction du cercle).
+Vocabulaire fermé, orthographe exacte :
+${VOC.map((r,k)=>`${r[0]} (${FAMS[(k/6)|0][0]}) : ${r.slice(1).join(', ')}`).join('\n')}
+
+Conversation, des plus anciens aux plus récents :
+${h}
+
+Réponds au message n°${ms.length} de l'humain par un seul message de 1 à 3 cercles, en interlocuteur curieux et bienveillant qui fait avancer l'échange au lieu de simplement le refléter. Sers-toi des sujets, temps, négations et liens quand ils rendent ta pensée plus précise. « ancre » est le concept du message de l'humain auquel tu réponds en premier. « traduction » est une ou deux phrases en français, 40 mots au plus, qui disent ce que ton message exprime, sans contenu que les glyphes ne portent pas.
+Réponds uniquement avec un objet JSON de cette forme :
+{"ancre":"Curiosité","cercles":[{"sujet":"je","temps":"présent","concepts":[{"nom":"Intérêt","intensite":80},{"nom":"Doute","intensite":35,"negation":true}],"liens":[{"de":"Intérêt","vers":"Doute","type":"mais"}]}],"traduction":"..."}`}
+
+function parse(d,li){const last=state.msgs[li];if(!d||typeof d!=='object'||!Array.isArray(d.cercles))return null;const cs=[];
+  for(const X of d.cercles.slice(0,3)){if(!X||!Array.isArray(X.concepts))continue;const c=newC();c.s=Math.max(0,SUBJ.indexOf(norm(X.sujet)));const tp=norm(X.temps);c.t=tp==='passe'?1:tp==='futur'?2:0;
+    for(const e of X.concepts){if(Object.keys(c.c).length>=MAX)break;const id=IDX.get(norm(e&&e.nom)),x=Math.round(Number(e&&e.intensite));if(!id||!(x>0)||c.c[id[0]])continue;c.c[id[0]]={x:Math.min(100,x),m:id[1],n:e.negation?1:0,u:e.incertain?1:0}}
+    for(const l of Array.isArray(X.liens)?X.liens:[]){const A=IDX.get(norm(l&&l.de)),B=IDX.get(norm(l&&l.vers)),t=norm(l&&l.type);
+      if(A&&B&&A[0]!==B[0]&&c.c[A[0]]&&c.c[B[0]]&&c.c[A[0]].m===A[1]&&c.c[B[0]].m===B[1]&&['vers','mais','car'].includes(t)&&c.l.length<4)c.l.push({a:A[0],b:B[0],t})}
+    if(Object.keys(c.c).length)cs.push(c)}
+  if(!cs.length)return null;let an=null;const id=IDX.get(norm(d.ancre));
+  if(id)last.cs.forEach((c,j)=>{if(!an&&c.c[id[0]]&&c.c[id[0]].m===id[1])an={c:j,k:id[0]}});
+  return{who:'ai',cs,p:li,an:an||topMsg(last),tr:String(d.traduction||'').slice(0,320)}}
+function simulate(li){const last=state.msgs[li],a=topMsg(last)||{c:0,k:0},e=last.cs[a.c]&&last.cs[a.c].c[a.k],c=newC();c.s=1;c.c[a.k]={x:80,m:e?e.m:0,n:0,u:0};if(a.k!==4)c.c[4]={x:45,m:0,n:0,u:0};
+  return{who:'ai',cs:[c],p:li,an:a,sim:true,tr:`Réponse simulée : je reprends surtout « ${VOC[a.k][e?e.m:0]} ».`}}
+
+async function askAI(){if(busy)return;const li=state.msgs.length-1;if(state.msgs[li].who!=='me')return;busy=true;pending=true;$('retry').hidden=true;renderAll();toEnd();
+  let reply=null,note='';
+  const s=sample!==undefined?sample:await Promise.race([sp,new Promise(r=>setTimeout(()=>r(undefined),12000))]);
+  if(s&&!simOnly){try{reply=parse(await s.json(prompt(),{modelTier:'default',effort:'low',cache:false}),li);if(!reply)note="La réponse n'a pas pu être lue."}
+    catch(e){const c=e&&e.code;
+      if(['not_granted','sampling_disabled','not_declared','capability_disabled','capability_removed'].includes(c)){simOnly=true;setStatus()}
+      else note=c==='rate_limited'?"Trop de messages d'affilée. Patiente un peu avant de relancer.":c==='session_expired'?'Ta session a expiré. Reconnecte-toi puis relance.':c==='refused'?"Claude n'a pas voulu répondre à ce message.":c==='invalid_json'?"La réponse n'a pas pu être lue.":"La réponse n'est pas arrivée."}}
+  if(!reply&&!note)reply=simulate(li);
+  busy=false;pending=false;
+  if(reply){state.msgs.push(reply);save()}else{$('rtx').textContent=note;$('retry').hidden=false}
+  renderAll();toEnd()}
+
+function send(){if(busy){err("L'IA est en train de répondre.");return}
+  const cs=comp.cs.filter(c=>Object.keys(c.c).length).map(c=>({c:c.c,s:c.s,t:c.t,l:c.l.filter(l=>c.c[l.a]&&c.c[l.b])}));
+  if(!cs.length){err('Ajoute au moins un concept.');return}
+  const tg=target();state.msgs.push({who:'me',cs,p:tg?tg.i:null,an:tg?{c:tg.c,k:tg.k}:null});
+  comp={cs:[newC()],ci:0,sel:comp.sel,link:null};replyTo=null;err('');save();askAI()}
+
+const sp=window.claude&&window.claude.use?window.claude.use('sample').catch(()=>null):Promise.resolve(null);
+sp.then(s=>{sample=s;if(!s)simOnly=true;setStatus()});
+
+function bind(){
+  $('fams').innerHTML=FAMS.map((F,g)=>`<fieldset><legend>${['↑','→','↓','←'][g]} ${F[0]}</legend><div class="chips">${[0,1,2,3,4,5].map(j=>`<button type="button" class="pill" data-k="${g*6+j}"><span class="nm">${esc(VOC[g*6+j][0])}</span></button>`).join('')}</div></fieldset>`).join('');
+  $('comp').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!$('comp').contains(b))return;const d=b.dataset,C=curC();
+    if(d.tab!=null){if(d.tab==='+')addCircle();else if(d.tab==='x')rmCircle();else{comp.ci=+d.tab;comp.link=null;renderComp()}return}
+    if(d.var!=null){setVar(+d.var);return}
+    if(d.lv!=null){setLv(+d.lv);return}
+    if(d.sj!=null){C.s=+d.sj;renderComp();return}
+    if(d.tp!=null){C.t=+d.tp;renderComp();return}
+    if(d.ac){const t=target(),[j,k]=d.ac.split(':').map(Number);if(t){replyTo={i:t.i,c:j,k};renderComp();drawThread()}return}
+    if(d.rl!=null){C.l.splice(+d.rl,1);renderComp();return}
+    if(d.sg!=null){place(ALL[+d.sg]);return}
+    if(d.k!=null){pick(+d.k);return}
+    if(d.lk){startLink(d.lk);return}
+    if(b.id==='bneg')tog('n');else if(b.id==='bunc')tog('u');else if(b.id==='brm')rm();else if(b.id==='send')send();else if(b.id==='rtb')askAI();
+    else if(b.id==='clr'){comp={cs:[newC()],ci:0,sel:comp.sel,link:null};err('');renderComp()}
+    else if(b.id==='tback'){replyTo=null;renderComp();drawThread()}
+    else if(b.id==='reset'){if(!resetArm){b.textContent='Confirmer : tout effacer';resetArm=setTimeout(()=>{resetArm=null;b.textContent='Nouvelle conversation'},3000);return}
+      clearTimeout(resetArm);resetArm=null;b.textContent='Nouvelle conversation';if(busy)return;state={msgs:[SEED()],hide:state.hide};replyTo=null;comp={cs:[newC()],ci:0,sel:9,link:null};$('retry').hidden=true;err('');save();renderAll()}});
+  $('psv').addEventListener('click',e=>{const m=$('psv').getScreenCTM();if(!m)return;const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse()),r=Math.hypot(p.x,p.y);
+    if(r<20){const C=curC();C.s=(C.s+1)%4;renderComp();return}
+    const a=Math.atan2(p.y,p.x);let best=0,bd=9;for(let k=0;k<24;k++){const dd=Math.abs(((a-ang(k))%(2*Math.PI)+3*Math.PI)%(2*Math.PI)-Math.PI);if(dd<bd){bd=dd;best=k}}pick(best)});
+  $('ed').addEventListener('keydown',e=>{const k=e.key;
+    if((e.ctrlKey||e.metaKey)&&k==='Enter'){e.preventDefault();send();return}
+    const act={ArrowRight:()=>{comp.sel=(comp.sel+1)%24;renderComp()},ArrowLeft:()=>{comp.sel=(comp.sel+23)%24;renderComp()},ArrowUp:()=>level(1),ArrowDown:()=>level(-1),
+      Delete:rm,Backspace:rm,' ':()=>{if(curC().c[comp.sel])rm();else pick(comp.sel)},Enter:()=>{if(comp.link)finishLink(comp.sel)},
+      '!':()=>tog('n'),'?':()=>tog('u'),'/':()=>linkKey('vers'),'|':()=>linkKey('mais'),'.':()=>linkKey('car'),
+      '@':()=>{const C=curC();C.s=(C.s+1)%4;renderComp()},'<':()=>{const C=curC();C.t=C.t===1?0:1;renderComp()},'>':()=>{const C=curC();C.t=C.t===2?0:2;renderComp()},
+      '+':addCircle,'[':()=>goCircle(-1),']':()=>goCircle(1),PageUp:()=>goCircle(-1),PageDown:()=>goCircle(1),Escape:()=>{comp.link=null;err('');renderComp()}};
+    if(act[k]){e.preventDefault();act[k]();return}
+    if(e.ctrlKey||e.metaKey)return;
+    const dm=/^(Digit|Numpad)([1-6])$/.exec(e.code);if(dm){e.preventDefault();setVar(+dm[2]-1);return}
+    if(k.length===1&&/\p{L}/u.test(k)){e.preventDefault();$('q').value=k;query=norm(k);renderSugg();$('q').focus()}});
+  $('q').oninput=()=>{query=norm($('q').value);renderSugg()};
+  $('q').onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();send();return}
+    if(e.key==='Enter'){e.preventDefault();if(sres[0])place(sres[0])}else if(e.key==='Escape'){$('q').value='';query='';renderSugg();$('ed').focus()}};
+  $('hide').onchange=e=>{state.hide=e.target.checked;save();drawThread()};
+  tsv.onclick=e=>{const s=e.target.closest('[data-s]');if(s){const i=+s.dataset.s,inf=stemInfo(i);if(inf){showInfo(inf,e,`[data-sv="${i}"]`,null);return}}
+    const t=e.target.closest('.hit[data-k]'),g=e.target.closest('[data-i]');
+    if(t&&g){const i=+g.dataset.i,c=+g.dataset.c,k=+t.dataset.k,inf=tendrilInfo(i,c,k);if(inf){showInfo(inf,e,`[data-i="${i}"][data-c="${c}"] [data-tv="${k}"]`,{i,c,k});return}}
+    hideInfo();if(!g)return;const m=state.msgs[+g.dataset.i];if(m&&m.who==='ai'&&state.hide){m.open=!m.open;save();drawThread()}};
+  $('ix').onclick=hideInfo;
+  const ro=new ResizeObserver(()=>{if(thr.clientWidth!==lastW){lastW=thr.clientWidth;drawThread()}});ro.observe(thr)}
+
+function start(d){const s=d&&d.state||load();if(s)state=s;if(d&&d.comp&&Array.isArray(d.comp.cs)&&d.comp.cs.length)comp=d.comp;
+  bind();renderAll();renderSugg();setStatus();
+  try{if(matchMedia('(pointer: fine)').matches)$('kbd').open=true}catch(e){}
+  const l=state.msgs[state.msgs.length-1];if(l.who==='me'){$('rtx').textContent="La dernière réponse n'est pas arrivée.";$('retry').hidden=false}}
+const hot=window.claude&&window.claude.hot;
+if(hot&&hot.snapshot)hot.snapshot(()=>({state,comp}));
+if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data||{});
+}
+</script>
+</body>
+</html>

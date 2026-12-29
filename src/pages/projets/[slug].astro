@@ -47,7 +47,8 @@ const demo = d.demo ?? depot?.homepage ?? null;
 
 <style>
   .page--fiche { max-width: calc(60rem + 2 * var(--gouttiere)); }
-  .page--fiche > :not(.demo) { max-width: var(--mesure); }
+  .page--fiche > :not(.demo, .fiche__corps) { max-width: var(--mesure); }
+  .fiche__corps > :global(:not(figure)) { max-width: var(--mesure); }
   .fiche__retour { font-size: 0.9rem; margin: 0 0 2rem; }
   .fiche__meta {
     display: flex;
@@ -62,4 +63,7 @@ const demo = d.demo ?? depot?.homepage ?? null;
   .fiche__corps :global(h2::before) { content: '## '; color: var(--violet); }
   .fiche__corps :global(img) { max-width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--ligne); }
   .fiche__corps :global(li + li) { margin-top: 0.3rem; }
+  .fiche__corps :global(figure) { margin: 2rem 0; }
+  .fiche__corps :global(figure img) { display: block; width: 100%; }
+  .fiche__corps :global(figcaption) { margin-top: 0.6rem; font-size: 0.88rem; color: var(--brume); }
 </style>
