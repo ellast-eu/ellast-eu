@@ -1,11 +1,11 @@
 ---
 title: "Vivons-nous à la surface d'une bulle ? L'univers-brane en deux graphiques"
-description: "Expansion, 11 dimensions, branes : ce qui est établi, ce qui est spéculatif, et deux graphiques HTML interactifs à copier."
+description: "Expansion, 11 dimensions, branes : ce qui est établi, ce qui est spéculatif, et deux graphiques interactifs à manipuler."
 date: 2026-12-29
 tags: [cosmologie, visualisation]
 ---
 
-On lit parfois que notre univers serait la surface d'une sphère en expansion, plongée dans un espace à 11 dimensions. Cette image réunit en fait plusieurs idées distinctes, dont certaines sont solidement établies et d'autres encore spéculatives. Cet article les démêle, puis propose deux graphiques interactifs à copier.
+On lit parfois que notre univers serait la surface d'une sphère en expansion, plongée dans un espace à 11 dimensions. Cette image réunit en fait plusieurs idées distinctes, dont certaines sont solidement établies et d'autres encore spéculatives. Cet article les démêle, puis propose deux graphiques interactifs, code compris.
 
 ## Trois idées à ne pas confondre
 
@@ -29,7 +29,10 @@ Dans certaines variantes, comme le modèle de la « bulle sombre », notre unive
 
 Notre univers est réduit à un cercle, et le plan qui l'entoure représente le bulk. Le curseur fait grandir le cercle : toutes les distances entre galaxies augmentent en même temps. Le centre de la bulle n'appartient pas à notre univers.
 
-Code à enregistrer sous `brane-2d.html` :
+<iframe src="/brane-2d.html" title="Univers-brane en coupe" width="100%" height="560" style="border:0" loading="lazy"></iframe>
+
+<details>
+<summary>Voir le code de <code>brane-2d.html</code></summary>
 
 ```html
 <!doctype html>
@@ -132,6 +135,8 @@ Code à enregistrer sous `brane-2d.html` :
 </html>
 ```
 
+</details>
+
 ## Graphique 2 : du Big Bang à aujourd'hui en 3D
 
 Cette fois, la surface de la sphère représente notre univers entier. Le bouton de lecture déroule l'histoire cosmique, et la sphère tourne à la souris ou au doigt.
@@ -145,7 +150,12 @@ Cette fois, la surface de la sphère représente notre univers entier. Le bouton
 | Expansion ralentie | Jusqu'à environ 8 milliards d'années | La matière freine l'expansion |
 | Expansion accélérée | Jusqu'à 13,8 milliards d'années | L'énergie noire prend le dessus |
 
-Code à enregistrer sous `big-bang-3d.html`. Il charge la bibliothèque Three.js depuis un CDN et demande donc une connexion internet :
+Le graphique charge la bibliothèque Three.js depuis un CDN et demande donc une connexion internet.
+
+<iframe src="/big-bang-3d.html" title="Du Big Bang à aujourd'hui en 3D" width="100%" height="660" style="border:0" loading="lazy"></iframe>
+
+<details>
+<summary>Voir le code de <code>big-bang-3d.html</code></summary>
 
 ```html
 <!doctype html>
@@ -365,6 +375,8 @@ Code à enregistrer sous `big-bang-3d.html`. Il charge la bibliothèque Three.js
 </body>
 </html>
 ```
+
+</details>
 
 ## Ce que ces graphiques simplifient
 
