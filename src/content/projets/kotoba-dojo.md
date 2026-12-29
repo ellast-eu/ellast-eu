@@ -1,6 +1,7 @@
 ---
 title: Kotoba Dōjō
 summary: "Une application pour préparer le JLPT N5 en jouant : vocabulaire, phrases et grammaire autour d'un petit village japonais."
+repo: kotoba-dojo
 demo: /demos/kotoba-dojo.html
 status: actif
 stack: [HTML, JavaScript]
