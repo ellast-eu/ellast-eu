@@ -29,7 +29,7 @@ Dans certaines variantes, comme le modèle de la « bulle sombre », notre unive
 
 Notre univers est réduit à un cercle, et le plan qui l'entoure représente le bulk. Le curseur fait grandir le cercle : toutes les distances entre galaxies augmentent en même temps. Le centre de la bulle n'appartient pas à notre univers.
 
-<iframe src="brane-2d.html" title="Univers-brane en coupe" width="100%" height="560" style="border:0" loading="lazy"></iframe>
+<iframe src="/brane-2d.html" title="Univers-brane en coupe" width="100%" height="560" style="border:0" loading="lazy"></iframe>
 
 <details>
 <summary>Voir le code de <code>brane-2d.html</code></summary>
@@ -152,7 +152,7 @@ Cette fois, la surface de la sphère représente notre univers entier. Le bouton
 
 Le graphique charge la bibliothèque Three.js depuis un CDN et demande donc une connexion internet.
 
-<iframe src="big-bang-3d.html" title="Du Big Bang à aujourd'hui en 3D" width="100%" height="660" style="border:0" loading="lazy"></iframe>
+<iframe src="/big-bang-3d.html" title="Du Big Bang à aujourd'hui en 3D" width="100%" height="660" style="border:0" loading="lazy"></iframe>
 
 <details>
 <summary>Voir le code de <code>big-bang-3d.html</code></summary>
