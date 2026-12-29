@@ -1,0 +1,98 @@
+---
+// Lecteur de démo : la démo ne se charge qu'au clic (certaines pèsent plus d'1 Mo),
+// dans un cadre au même format qu'un écran. Sans JavaScript, le lien plein écran suffit.
+interface Props { src: string; titre: string }
+const { src, titre } = Astro.props;
+const externe = /^https?:/.test(src);
+---
+
+<figure class="demo" id="demo" data-demo={src} data-titre={titre}>
+  <div class="demo__ecran">
+    <div class="demo__repos">
+      <button type="button" class="demo__lancer">Lancer la démo</button>
+      <p>La démo s'ouvre ici. Elle fonctionne entièrement dans ton navigateur : rien n'est envoyé nulle part.</p>
+    </div>
+  </div>
+  <figcaption>
+    <span>{titre}, version de démonstration</span>
+    <a href={src} {...(externe ? { rel: 'noopener noreferrer' } : {})}>Ouvrir en plein écran</a>
+  </figcaption>
+</figure>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-demo]').forEach((fig) => {
+    const bouton = fig.querySelector<HTMLButtonElement>('.demo__lancer');
+    const ecran = fig.querySelector<HTMLElement>('.demo__ecran');
+    if (!bouton || !ecran) return;
+    const lancer = () => {
+      const cadre = document.createElement('iframe');
+      cadre.src = fig.dataset.demo!;
+      cadre.title = `Démo : ${fig.dataset.titre}`;
+      cadre.className = 'demo__cadre';
+      cadre.setAttribute('allow', 'clipboard-write; fullscreen');
+      ecran.replaceChildren(cadre);
+      fig.classList.add('demo--active');
+      cadre.focus();
+    };
+    bouton.addEventListener('click', lancer);
+    // Un lien « Lancer la démo » depuis la liste des projets arrive sur #demo : on démarre directement
+    if (location.hash === '#demo') lancer();
+  });
+</script>
+
+<style>
+  .demo { margin: 2.4rem 0; scroll-margin-top: 1rem; }
+  .demo__ecran {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    max-height: 82vh;
+    width: 100%;
+    border: 1px solid var(--t-bord);
+    border-radius: 12px;
+    overflow: hidden;
+    background:
+      radial-gradient(120% 90% at 85% -10%, var(--t-fond-2) 0%, transparent 60%),
+      var(--t-fond);
+    box-shadow: 0 30px 90px -40px rgb(143 92 255 / 0.55);
+  }
+  .demo--active .demo__ecran { background: #fff; }
+  .demo__repos {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 1rem;
+    padding: 1.5rem;
+    text-align: center;
+    color: var(--t-brume);
+    font-size: 0.92rem;
+  }
+  .demo__repos p { margin: 0; max-width: 40ch; }
+  .demo__lancer {
+    font: 500 0.95rem var(--mono);
+    color: var(--nuit);
+    background: var(--ambre);
+    border: 0;
+    border-radius: 999px;
+    padding: 0.75rem 1.4rem;
+    cursor: pointer;
+    box-shadow: 0 0 0 0 rgb(255 181 71 / 0.5);
+    transition: transform 0.15s, box-shadow 0.25s;
+  }
+  .demo__lancer:hover { transform: translateY(-1px); box-shadow: 0 0 24px 2px rgb(255 181 71 / 0.45); }
+  .demo :global(.demo__cadre) { width: 100%; height: 100%; border: 0; display: block; }
+  .demo figcaption {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.4rem 1rem;
+    margin-top: 0.6rem;
+    font-size: 0.85rem;
+    color: var(--brume);
+  }
+  /* Sur téléphone, un cadre en hauteur est plus utilisable */
+  @media (max-width: 640px) {
+    .demo__ecran { aspect-ratio: 9 / 15; }
+  }
+</style>

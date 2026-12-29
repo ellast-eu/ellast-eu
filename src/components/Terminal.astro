@@ -1,9 +1,11 @@
 ---
 import { getCollection } from 'astro:content';
 import { getRepos } from '../lib/github';
+import { getFiches } from '../lib/projets';
 import { SITE } from '../site.config';
 
 const { repos } = await getRepos();
+const fiches = await getFiches();
 const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
 );
@@ -21,6 +23,13 @@ const data = {
     stars: r.stars,
     archived: r.archived,
     updatedAt: r.updatedAt,
+  })),
+  fiches: fiches.map((f) => ({
+    slug: f.id,
+    title: f.data.title,
+    summary: f.data.summary,
+    demo: f.data.demo ?? null,
+    repo: f.data.repo ?? null,
   })),
   posts: posts.map((p) => ({
     slug: p.id,
@@ -74,10 +83,11 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
     language: string | null; stars: number; archived: boolean; updatedAt: string;
   };
   type Post = { slug: string; title: string; date: string; description: string };
+  type Fiche = { slug: string; title: string; summary: string; demo: string | null; repo: string | null };
   type Data = {
     user: string; author: string;
     links: { github: string; email: string; linkedin: string };
-    repos: Repo[]; posts: Post[];
+    repos: Repo[]; fiches: Fiche[]; posts: Post[];
   };
 
   const data: Data = JSON.parse(document.getElementById('term-data')!.textContent || '{}');
@@ -114,6 +124,10 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
 
   const findRepo = (q: string) =>
     data.repos.find((r) => r.name.toLowerCase() === q.toLowerCase());
+  const findFiche = (q: string) => {
+    const k = q.toLowerCase();
+    return data.fiches.find((f) => f.slug === k || f.title.toLowerCase() === k || f.repo?.toLowerCase() === k);
+  };
   const findPost = (q: string) =>
     data.posts.find((p) => p.slug === q || p.slug.endsWith('/' + q));
 
@@ -125,7 +139,7 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
   // --- Système de fichiers fictif, pour ls / cd / cat ---
   const dossiers: Record<string, () => string[]> = {
     '~': () => ['projets/', 'blog/', 'a-propos.txt', 'contact.txt'],
-    projets: () => data.repos.map((r) => r.name),
+    projets: () => [...data.fiches.map((f) => f.slug), ...data.repos.map((r) => r.name)],
     blog: () => data.posts.map((p) => p.slug + '.md'),
   };
   let cwd = '~';
@@ -148,13 +162,31 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
   };
 
   const listeProjets = () => {
+    const sansFiche = data.repos.filter((r) => !data.fiches.some((f) => f.repo?.toLowerCase() === r.name.toLowerCase()));
+    if (data.fiches.length) {
+      const wf = Math.max(...data.fiches.map((f) => f.slug.length)) + 2;
+      for (const f of data.fiches) {
+        ligne([
+          { t: '◆ ', c: 'c-ambre' },
+          { t: f.slug.padEnd(wf), c: 'c-violet' },
+          { t: (f.demo ? 'démo' : '').padEnd(6), c: 'c-ambre' },
+          f.summary.slice(0, 60) + (f.summary.length > 60 ? '…' : ''),
+        ]);
+      }
+      if (sansFiche.length) vide();
+    }
+    if (!sansFiche.length && data.fiches.length) {
+      vide();
+      ligne([{ t: '◆ fiche détaillée   ', c: 'c-brume' }, 'cat <projet> · demo <projet>']);
+      return;
+    }
     if (!data.repos.length) {
       ligne('Aucun dépôt chargé. La liste complète est sur GitHub :', 'c-brume');
       ligne([{ t: data.links.github, href: data.links.github }]);
       return;
     }
-    const w = Math.max(...data.repos.map((r) => r.name.length)) + 2;
-    for (const r of data.repos) {
+    const w = Math.max(...sansFiche.map((r) => r.name.length), 8) + 2;
+    for (const r of sansFiche) {
       ligne([
         { t: r.archived ? '○ ' : '● ', c: r.archived ? 'c-brume' : 'c-ambre' },
         { t: r.name.padEnd(w), c: 'c-violet' },
@@ -163,7 +195,7 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
       ]);
     }
     vide();
-    ligne([{ t: '● ', c: 'c-ambre' }, { t: 'sous tension   ', c: 'c-brume' }, { t: '○ archivé   ', c: 'c-brume' }, 'cat <projet> pour le détail']);
+    ligne([{ t: '● ', c: 'c-ambre' }, { t: 'sous tension   ', c: 'c-brume' }, { t: '○ archivé   ', c: 'c-brume' }, ...(data.fiches.length ? [{ t: '◆ fiche   ', c: 'c-brume' }] : []), 'cat <projet> · demo <projet>']);
   };
 
   const ficheProjet = (r: Repo) => {
@@ -200,7 +232,7 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
       [{ t: 'OS       ', c: 'c-ambre' }, 'Qubes, par compartiments'],
       [{ t: 'Réseau   ', c: 'c-ambre' }, 'HTA 20 kV / BT 400 V'],
       [{ t: 'Shell    ', c: 'c-ambre' }, 'ellsh 0.1'],
-      [{ t: 'Dépôts   ', c: 'c-ambre' }, String(data.repos.length)],
+      [{ t: 'Projets  ', c: 'c-ambre' }, `${data.fiches.length} fiches, ${data.repos.length} dépôts`],
       [{ t: 'Articles ', c: 'c-ambre' }, String(data.posts.length)],
     ];
     for (let i = 0; i < Math.max(art.length, info.length); i++) {
@@ -250,6 +282,14 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
         const n = f.replace(/^projets\//, '').replace(/^blog\//, '');
         if (n === 'a-propos.txt') return aPropos();
         if (n === 'contact.txt') return contact();
+        const fi = findFiche(n);
+        if (fi) {
+          ligne([{ t: fi.title, c: 'c-violet fort' }]);
+          ligne(fi.summary);
+          ligne(['fiche   ', { t: `/projets/${fi.slug}/`, href: `/projets/${fi.slug}/` }]);
+          if (fi.demo) ligne(['démo    ', { t: 'demo ' + fi.slug, c: 'c-ambre' }]);
+          return;
+        }
         const r = findRepo(n);
         if (r) return ficheProjet(r);
         const p = findPost(n.replace(/\.md$/, ''));
@@ -270,12 +310,37 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
       run: ([q]) => {
         if (!q) { ligne('open: quoi ?  open <projet> | open <article> | open github', 'c-rouge'); return; }
         if (q === 'github') return vers(data.links.github);
+        if (q === 'cv' || q === 'parcours') return vers('/parcours/');
+        const fi = findFiche(q);
+        if (fi) return vers(`/projets/${fi.slug}/`);
         const r = findRepo(q);
         if (r) return vers(r.url);
         const p = findPost(q.replace(/\.md$/, ''));
         if (p) return vers(`/blog/${p.slug}/`);
         ligne(`open: ${q} : rien de ce nom`, 'c-rouge');
       },
+    },
+    demo: {
+      aide: 'lancer la démo d\'un projet (demo seul : la liste)',
+      run: ([q]) => {
+        const avecDemo = data.fiches.filter((f) => f.demo);
+        if (!q) {
+          if (!avecDemo.length) { ligne('Aucune démo publiée pour le moment.', 'c-brume'); return; }
+          for (const f of avecDemo) ligne([{ t: '▶ ', c: 'c-ambre' }, { t: f.slug.padEnd(16), c: 'c-violet' }, f.title]);
+          vide();
+          ligne('demo <projet> pour la lancer', 'c-brume');
+          return;
+        }
+        const fi = findFiche(q);
+        if (fi?.demo) return vers(`/projets/${fi.slug}/#demo`);
+        const r = findRepo(q);
+        if (r?.homepage) return vers(r.homepage);
+        ligne(`demo: ${q} : pas de démo pour ce projet. Tape demo pour la liste.`, 'c-rouge');
+      },
+    },
+    cv: {
+      aide: 'parcours et compétences',
+      run: () => vers('/parcours/'),
     },
     contact: { aide: 'me joindre', run: contact },
     neofetch: { aide: 'fiche système', run: neofetch },
@@ -309,6 +374,7 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
   };
   commandes.ll = commandes.ls;
   commandes.about = commandes.whoami;
+  commandes.parcours = commandes.cv;
 
   const executer = (brut: string) => {
     const texte = brut.trim();
@@ -348,7 +414,7 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
       const parts = v.split(/\s+/);
       const avecArg = parts.length > 1;
       const pool = avecArg
-        ? [...data.repos.map((r) => r.name), ...data.posts.map((p) => p.slug), 'projets', 'blog', 'github', 'a-propos.txt', 'contact.txt']
+        ? [...data.fiches.map((f) => f.slug), ...data.repos.map((r) => r.name), ...data.posts.map((p) => p.slug), 'projets', 'blog', 'github', 'a-propos.txt', 'contact.txt']
         : Object.keys(commandes);
       const prefixe = parts[parts.length - 1].toLowerCase();
       if (!prefixe && !avecArg) return; // laisse Tab sortir du champ si rien n'est tapé

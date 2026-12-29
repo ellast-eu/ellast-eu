@@ -1,31 +1,32 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Depart from '../../components/Depart.astro';
-import { getRepos } from '../../lib/github';
+import { getLignes } from '../../lib/projets';
 import { SITE } from '../../site.config';
 
-const { repos, source } = await getRepos();
-const actifs = repos.filter((r) => !r.archived).length;
+const { lignes, source } = await getLignes();
+const actifs = lignes.filter((l) => !l.ouvert).length;
 ---
 
-<Base title="Projets" description={`Les dépôts publics de ${SITE.githubUser} sur GitHub.`}>
+<Base title="Projets" description="Projets de Stella Caltagirone : outils, démos et dépôts GitHub.">
   <div class="page page--projets">
     <h1>Projets</h1>
     <p class="chapo">
-      Chaque départ est un dépôt public de <a href={SITE.links.github}>github.com/{SITE.githubUser}</a>.
-      Disjoncteur fermé, le projet vit. Sectionneur ouvert, il est archivé.
+      Chaque départ est un projet. Les premiers ont une fiche détaillée, souvent avec une démo à essayer ;
+      les suivants sont mes dépôts publics sur <a href={SITE.links.github}>github.com/{SITE.githubUser}</a>.
+      Disjoncteur fermé, le projet vit. Sectionneur ouvert, il est en pause ou archivé.
     </p>
     {source === 'sample' && (
       <p class="avertissement">Données d'exemple affichées (ELLAST_SAMPLE_REPOS=1).</p>
     )}
 
-    {repos.length > 0 ? (
+    {lignes.length > 0 ? (
       <div class="schema">
         <p class="schema__poste" aria-hidden="true">
-          <span>JdB 20 kV</span><span>{actifs}/{repos.length} sous tension</span>
+          <span>JdB 20 kV</span><span>{actifs}/{lignes.length} sous tension</span>
         </p>
         <ul class="schema__departs">
-          {repos.map((r) => <Depart repo={r} />)}
+          {lignes.map((l) => <Depart ligne={l} />)}
         </ul>
       </div>
     ) : (

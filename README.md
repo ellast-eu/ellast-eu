@@ -56,3 +56,16 @@ que GitHub Pages ne permet pas (HSTS, `frame-ancestors`, `X-Content-Type-Options
 ## Licence
 
 Code sous licence [MIT](LICENSE). Les polices gardent leur propre licence (SIL Open Font License 1.1), voir `LICENSE`.
+
+## Fiches projets et démos
+
+- Une fiche par projet : un fichier `.md` dans `src/content/projets/` (voir `kotoba-dojo.md`).
+  Elle s'affiche en tête de la page Projets et a sa propre page, `/projets/<nom-du-fichier>/`.
+- Champs utiles : `title`, `summary`, `demo`, `repo` (nom du dépôt public, s'il existe), `status` (`actif`, `en pause`, `archivé`), `stack`, `order`.
+- Démos : place le fichier HTML dans `public/demos/` et indique `demo: /demos/mon-fichier.html`.
+  La démo se lance au clic dans la fiche, et avec `demo <projet>` dans le terminal.
+  Tout ce qui est dans `public/` est public : pas de données réelles ni de clé d'API.
+
+## Page Parcours
+
+`src/pages/parcours.astro`. Dépose ton CV dans `public/cv.pdf` : le bouton « Télécharger le CV » apparaît tout seul.

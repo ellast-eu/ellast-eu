@@ -1,0 +1,65 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Demo from '../../components/Demo.astro';
+import { getFiches } from '../../lib/projets';
+import { getRepos, formatDate } from '../../lib/github';
+import { SITE } from '../../site.config';
+
+export async function getStaticPaths() {
+  const fiches = await getFiches();
+  return fiches.map((fiche) => ({ params: { slug: fiche.id }, props: { fiche } }));
+}
+
+const { fiche } = Astro.props;
+const { Content } = await render(fiche);
+const d = fiche.data;
+const { repos } = await getRepos();
+const depot = d.repo ? repos.find((r) => r.name.toLowerCase() === d.repo!.toLowerCase()) : undefined;
+const demo = d.demo ?? depot?.homepage ?? null;
+---
+
+<Base title={d.title} description={d.summary}>
+  <article class="page page--fiche">
+    <p class="fiche__retour"><a href="/projets/">Tous les projets</a></p>
+    <h1>{d.title}</h1>
+    <p class="chapo">{d.summary}</p>
+
+    <dl class="fiche__meta">
+      <div><dt>Statut</dt><dd>{d.status.charAt(0).toUpperCase() + d.status.slice(1)}</dd></div>
+      {d.stack.length > 0 && <div><dt>Technique</dt><dd>{d.stack.join(', ')}</dd></div>}
+      <div>
+        <dt>Code</dt>
+        <dd>{depot ? <a href={depot.url} rel="noopener noreferrer">github.com/{SITE.githubUser}/{depot.name}</a> : 'Dépôt privé'}</dd>
+      </div>
+      {(d.updated || depot) && (
+        <div><dt>Mis à jour</dt><dd>{formatDate(d.updated ?? depot!.updatedAt)}</dd></div>
+      )}
+    </dl>
+
+    {demo && <Demo src={demo} titre={d.title} />}
+
+    <div class="fiche__corps">
+      <Content />
+    </div>
+  </article>
+</Base>
+
+<style>
+  .page--fiche { max-width: calc(60rem + 2 * var(--gouttiere)); }
+  .page--fiche > :not(.demo) { max-width: var(--mesure); }
+  .fiche__retour { font-size: 0.9rem; margin: 0 0 2rem; }
+  .fiche__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem 2.2rem;
+    margin: 1.6rem 0 0;
+    font-size: 0.9rem;
+  }
+  .fiche__meta dt { color: var(--brume); font-size: 0.8rem; }
+  .fiche__meta dd { margin: 0.1rem 0 0; }
+  .fiche__meta div:first-child dd { color: var(--ambre); }
+  .fiche__corps :global(h2::before) { content: '## '; color: var(--violet); }
+  .fiche__corps :global(img) { max-width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--ligne); }
+  .fiche__corps :global(li + li) { margin-top: 0.3rem; }
+</style>

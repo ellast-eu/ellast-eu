@@ -1,0 +1,144 @@
+---
+import fs from 'node:fs';
+import Base from '../layouts/Base.astro';
+import { SITE } from '../site.config';
+import { getFiches } from '../lib/projets';
+
+// Dépose ton CV en PDF dans public/cv.pdf : le bouton de téléchargement apparaît tout seul.
+const cvPdf = fs.existsSync('public/cv.pdf');
+const fiches = await getFiches();
+
+// Compétences regroupées par domaine. Ajoute, retire ou renomme librement.
+const competences: { domaine: string; elements: string[] }[] = [
+  {
+    domaine: 'Systèmes',
+    elements: ['Administration Linux (systemd, fstab, journaux)', 'Qubes OS au quotidien', 'Windows et PowerShell'],
+  },
+  {
+    domaine: 'Réseau et virtualisation',
+    elements: ['Proxmox', 'OPNsense, segmentation en zones', 'VPN IPsec et WireGuard', 'TCP/IP, NAC, RADIUS, 802.1X'],
+  },
+  {
+    domaine: 'Sécurité et supervision',
+    elements: ['Wazuh (SIEM)', 'Exegol', 'tcpdump, tshark', 'Journaux Windows et Sysmon', 'Threat hunting avec Elastic'],
+  },
+  {
+    domaine: 'Automatisation et développement',
+    elements: ['Bash, Python, PowerShell', 'Applications web en HTML et JavaScript', 'Git, GitHub Actions'],
+  },
+];
+---
+
+<Base title="Parcours" description="Parcours et compétences de Stella Caltagirone, des réseaux électriques à l'administration système et la cybersécurité.">
+  <div class="page page--parcours">
+    <h1>Parcours</h1>
+    <p class="chapo">
+      La sécurité des réseaux électriques m'a appris la rigueur des procédures et l'analyse de risque.
+      Je les mets aujourd'hui au service de l'administration système et de la sécurité des infrastructures.
+    </p>
+
+    <div class="actions">
+      {cvPdf && <a class="bouton" href="/cv.pdf" download>Télécharger le CV (PDF)</a>}
+      <a href={SITE.links.github} rel="noopener noreferrer">GitHub</a>
+      {SITE.links.linkedin && <a href={SITE.links.linkedin} rel="noopener noreferrer">LinkedIn</a>}
+      {SITE.links.email && <a href={`mailto:${SITE.links.email}`}>{SITE.links.email}</a>}
+    </div>
+
+    <h2>Ce que je cherche</h2>
+    <p>
+      Un poste d'administratrice systèmes et réseaux, en maintien en condition opérationnelle et de sécurité (MCO/MCS),
+      avec pour cible une équipe cyber.
+    </p>
+
+    <h2>Expérience</h2>
+    <ol class="frise">
+      <li>
+        <h3>Enedis, sécurité des intervenants HTA/BT</h3>
+        <p>
+          Prévention du risque électrique pour les entreprises qui interviennent à proximité du réseau :
+          procédures, analyses de risque, convocation des entreprises, animation de séminaires sur la sécurité électrique.
+          Référente régionale et pilote de projets sur les infrastructures HTA/BT.
+        </p>
+        <p class="frise__plus">
+          J'y ai aussi conçu mes propres outils, dont <a href="/projets/mypilot-pro/">My Pilot Professional Edition</a>,
+          et animé des séminaires internes ainsi qu'une masterclass sur l'environnement Exegol.
+        </p>
+      </li>
+      <li>
+        <h3>SC2, micro-entreprise</h3>
+        <p>Conception pour l'impression 3D et conseil en cybersécurité.</p>
+      </li>
+    </ol>
+
+    <h2>Formation et certifications</h2>
+    <ul class="liste">
+      <li>Titre professionnel Administrateur d'infrastructures sécurisées (RNCP37680), en cours</li>
+      <li>Formation Hacking éthique, Guardia</li>
+      <li>Parcours HackTheBox Academy CJCA terminé, certification en préparation</li>
+    </ul>
+
+    <h2>Compétences</h2>
+    <div class="competences">
+      {competences.map((c) => (
+        <section>
+          <h3>{c.domaine}</h3>
+          <ul>{c.elements.map((e) => <li>{e}</li>)}</ul>
+        </section>
+      ))}
+    </div>
+
+    <h2>En pratique</h2>
+    <ul class="liste">
+      <li>Un homelab Proxmox segmenté derrière un pare-feu OPNsense, supervisé par Wazuh</li>
+      <li>CTF et modules HackTheBox : forensique, élévation de privilèges, web (SSRF, GraphQL)</li>
+      <li>Conférences de sécurité, dont leHACK 2026</li>
+      {fiches.length > 0 && <li>Des outils publiés et documentés : voir les <a href="/projets/">projets</a></li>}
+    </ul>
+  </div>
+</Base>
+
+<style>
+  .page--parcours { max-width: calc(52rem + 2 * var(--gouttiere)); }
+  .page--parcours > p,
+  .page--parcours > ul { max-width: var(--mesure); }
+
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.8rem 1.6rem; margin-top: 1.6rem; }
+  .bouton {
+    font: 500 0.9rem var(--mono);
+    color: var(--nuit);
+    background: var(--ambre);
+    padding: 0.6rem 1.1rem;
+    border-radius: 999px;
+    text-decoration: none;
+  }
+  .bouton:hover { color: var(--nuit); box-shadow: 0 0 22px rgb(255 181 71 / 0.45); }
+
+  /* Expérience : même grammaire que le schéma des projets, un jeu de barres vertical */
+  .frise { list-style: none; margin: 1rem 0 0; padding: 0 0 0 1.6rem; border-left: 3px solid var(--violet); }
+  .frise li { position: relative; padding: 0.2rem 0 1.4rem; }
+  .frise li::before {
+    content: '';
+    position: absolute;
+    left: calc(-1.6rem - 8px);
+    top: 0.55rem;
+    width: 13px; height: 13px;
+    background: var(--ambre);
+    box-shadow: 0 0 10px rgb(255 181 71 / 0.5);
+  }
+  .frise h3 { margin: 0 0 0.3rem; font-size: 1.05rem; }
+  .frise p { margin: 0 0 0.5rem; max-width: var(--mesure); }
+  .frise__plus { color: var(--brume); font-size: 0.95rem; }
+
+  .liste { padding-left: 1.2rem; }
+  .liste li::marker, .competences li::marker { content: '› '; color: var(--violet); }
+  .liste li + li { margin-top: 0.3rem; }
+
+  .competences {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    gap: 1.4rem 2rem;
+  }
+  .competences h3 { margin: 0 0 0.5rem; font-size: 0.95rem; color: var(--violet); }
+  .competences ul { margin: 0; padding-left: 1.2rem; font-size: 0.95rem; }
+  .competences li + li { margin-top: 0.2rem; }
+</style>

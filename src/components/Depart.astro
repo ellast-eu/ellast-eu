@@ -1,15 +1,17 @@
 ---
 // Un « départ » du schéma unifilaire : une ligne qui part du jeu de barres,
-// un organe de coupure (fermé = actif, ouvert = archivé), puis la fiche du dépôt.
-import type { Repo } from '../lib/github';
+// un organe de coupure (fermé = actif, ouvert = en pause ou archivé), puis la fiche.
+import type { Ligne } from '../lib/projets';
 import { formatDate } from '../lib/github';
 
-interface Props { repo: Repo }
-const { repo } = Astro.props;
-const ferme = !repo.archived;
+interface Props { ligne: Ligne }
+const { ligne: l } = Astro.props;
+const ferme = !l.ouvert;
+const ext = (externe: boolean) => (externe ? { rel: 'noopener noreferrer' } : {});
+const demoExterne = l.demo ? /^https?:/.test(l.demo) : false;
 ---
 
-<li class:list={['depart', { 'depart--vedette': repo.featured, 'depart--ouvert': !ferme }]}>
+<li class:list={['depart', { 'depart--vedette': l.vedette, 'depart--ouvert': !ferme }]}>
   <svg class="depart__organe" viewBox="0 0 64 24" aria-hidden="true">
     <line x1="0" y1="12" x2="22" y2="12" />
     {ferme ? (
@@ -29,19 +31,21 @@ const ferme = !repo.archived;
 
   <div class="depart__fiche">
     <h2 class="depart__nom">
-      <a href={repo.url} rel="noopener noreferrer">{repo.name}</a>
+      <a href={l.href} {...ext(l.externe)}>{l.nom}</a>
     </h2>
-    {repo.description && <p class="depart__desc">{repo.description}</p>}
+    {l.description && <p class="depart__desc">{l.description}</p>}
     <p class="depart__meta">
-      <span>{ferme ? 'Actif' : 'Archivé'}</span>
-      {repo.language && <span>{repo.language}</span>}
-      {repo.stars > 0 && <span>★ {repo.stars}</span>}
-      <span>mis à jour le <time datetime={repo.updatedAt}>{formatDate(repo.updatedAt)}</time></span>
-      {repo.homepage && <a href={repo.homepage} rel="noopener noreferrer">Voir la démo</a>}
+      <span>{l.statut}</span>
+      {l.langage && <span>{l.langage}</span>}
+      {l.etoiles > 0 && <span>★ {l.etoiles}</span>}
+      {l.maj && <span>mis à jour le <time datetime={l.maj}>{formatDate(l.maj)}</time></span>}
+      {l.prive && <span>Code privé</span>}
+      {l.depot && <a href={l.depot} rel="noopener noreferrer">Code source</a>}
+      {l.demo && <a class="depart__demo" href={l.externe || demoExterne ? l.demo : l.href + '#demo'} {...ext(l.externe || demoExterne)}>Lancer la démo</a>}
     </p>
-    {repo.topics.length > 0 && (
+    {l.sujets.length > 0 && (
       <ul class="depart__sujets" aria-label="Sujets">
-        {repo.topics.map((t) => <li>{t}</li>)}
+        {l.sujets.map((t) => <li>{t}</li>)}
       </ul>
     )}
   </div>
@@ -91,6 +95,8 @@ const ferme = !repo.archived;
     font-size: 0.88rem;
   }
   .depart__meta > span:first-child { color: var(--ambre); }
+  .depart__demo { color: var(--ambre); }
+  .depart__demo:hover { color: var(--encre); }
   .depart--ouvert .depart__meta > span:first-child { color: var(--brume); }
 
   .depart__sujets {
