@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Du Big Bang à aujourd'hui</title>
+<style>
+  :root { color-scheme: light dark; --fond: #ffffff; --texte: #1f1f1d; --discret: #5f5e5a; }
+  @media (prefers-color-scheme: dark) {
+    :root { --fond: #1b1b1a; --texte: #f1efe8; --discret: #b4b2a9; }
+  }
+  body { margin: 0 auto; padding: 16px; max-width: 720px; background: var(--fond); color: var(--texte); font-family: system-ui, sans-serif; }
+  .entete { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 16px; }
+  #epoque { font-size: 18px; font-weight: 600; }
+  #age, #description, .reglage, .legende { color: var(--discret); font-size: 14px; }
+  #description { min-height: 42px; margin: 4px 0 0; }
+  #scene { width: 100%; height: 400px; cursor: grab; touch-action: none; }
+  .reglage { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .reglage input { flex: 1; min-width: 140px; }
+  #lecture { min-width: 84px; padding: 6px 12px; font: inherit; cursor: pointer; }
+  .legende { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 14px 0 0; padding: 0; list-style: none; }
+  .legende li { display: flex; align-items: center; gap: 8px; }
+  .legende span { width: 10px; height: 10px; border-radius: 50%; }
+</style>
+</head>
+<body>
+<div class="entete">
+  <span id="epoque"></span>
+  <span id="age"></span>
+</div>
+<p id="description"></p>
+<div id="scene" role="img" aria-label="Sphère en expansion représentant notre univers, du Big Bang à aujourd'hui"></div>
+
+<div class="reglage">
+  <button id="lecture" type="button">Lecture</button>
+  <span>Big Bang</span>
+  <input type="range" id="temps" min="0" max="100" step="0.25" value="0" aria-label="Temps cosmique">
+  <span>Aujourd'hui</span>
+</div>
+
+<ul class="legende">
+  <li><span style="background:#D85A30"></span>Plasma opaque</li>
+  <li><span style="border:2px solid #1D9E75"></span>Brane transparente (notre univers)</li>
+  <li><span style="background:#EF9F27"></span>Galaxies</li>
+</ul>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function () {
+  const $ = id => document.getElementById(id);
+
+  // a, b : positions sur le curseur ; y0, y1 : âge en années ;
+  // r0, r1 : rayon affiché ; e : allure de la croissance
+  const epoques = [
+    { a: 0, b: 8, r0: 0.03, r1: 0.45, e: 0.5, nom: "Inflation",
+      texte: "L'espace gonfle de façon exponentielle en une fraction de seconde." },
+    { a: 8, b: 25, y0: 3e-8, y1: 3.8e5, r0: 0.45, r1: 0.6, e: 1, nom: "Plasma opaque",
+      texte: "Univers brûlant et dense : la lumière ne peut pas circuler." },
+    { a: 25, b: 40, y0: 3.8e5, y1: 2e8, r0: 0.6, r1: 0.9, e: 1, nom: "Âges sombres",
+      texte: "L'univers devient transparent et libère le fond diffus cosmologique, mais aucune étoile ne brille encore." },
+    { a: 40, b: 55, y0: 2e8, y1: 1e9, r0: 0.9, r1: 1.2, e: 1, nom: "Premières étoiles et galaxies",
+      texte: "La gravité rassemble la matière : les premières galaxies s'allument." },
+    { a: 55, b: 80, y0: 1e9, y1: 8e9, r0: 1.2, r1: 1.8, e: 0.7, nom: "Expansion ralentie",
+      texte: "Les galaxies se multiplient, la matière freine l'expansion." },
+    { a: 80, b: 100, y0: 8e9, y1: 1.38e10, r0: 1.8, r1: 2.5, e: 1.6, nom: "Expansion accélérée",
+      texte: "L'énergie noire prend le dessus : l'expansion accélère jusqu'à aujourd'hui." }
+  ];
+
+  const borner = x => Math.max(0, Math.min(1, x));
+
+  function formaterAge(annees) {
+    const s = annees * 3.156e7;
+    if (s < 60) return Math.max(1, Math.round(s)) + ' s';
+    if (s < 3600) return Math.round(s / 60) + ' min';
+    if (s < 86400) return Math.round(s / 3600) + ' h';
+    if (annees < 1) return Math.round(annees * 365) + ' jours';
+    if (annees < 1e6) {
+      const pas = Math.max(1, Math.pow(10, Math.floor(Math.log10(annees)) - 1));
+      const n = Math.round(annees / pas) * pas;
+      return n.toLocaleString('fr-FR') + (n > 1 ? ' ans' : ' an');
+    }
+    if (annees < 9.995e8) {
+      const m = Math.round(annees / 1e6);
+      return m + (m > 1 ? ' millions' : ' million') + " d'années";
+    }
+    const g = annees / 1e9;
+    return g.toFixed(1).replace('.', ',') + (g >= 2 ? ' milliards' : ' milliard') + " d'années";
+  }
+
+  // Scène
+  const HAUTEUR = 400, boite = $('scene');
+  const rendu = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  rendu.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  boite.appendChild(rendu.domElement);
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
+
+  function redimensionner() {
+    const largeur = boite.clientWidth || 680;
+    rendu.setSize(largeur, HAUTEUR);
+    camera.aspect = largeur / HAUTEUR;
+    // Recule la caméra sur écran étroit pour garder la sphère entière
+    camera.position.z = 7.5 * Math.max(1, 1 / camera.aspect);
+    camera.updateProjectionMatrix();
+  }
+  window.addEventListener('resize', redimensionner);
+  redimensionner();
+
+  const univers = new THREE.Group();
+  univers.rotation.x = 0.35;
+  scene.add(univers);
+
+  const surface = new THREE.Mesh(
+    new THREE.SphereGeometry(1, 32, 20),
+    new THREE.MeshBasicMaterial({ color: 0xD85A30, transparent: true, opacity: 0.9, depthWrite: false })
+  );
+  const grille = new THREE.LineSegments(
+    new THREE.WireframeGeometry(new THREE.SphereGeometry(1, 18, 12)),
+    new THREE.LineBasicMaterial({ color: 0x1D9E75, transparent: true, opacity: 0 })
+  );
+
+  // Galaxies réparties uniformément sur la sphère
+  const NB = 420, coords = new Float32Array(NB * 3);
+  for (let i = 0; i < NB; i++) {
+    const u = Math.random() * 2 - 1, phi = Math.random() * 2 * Math.PI, q = Math.sqrt(1 - u * u);
+    coords.set([q * Math.cos(phi), u, q * Math.sin(phi)], i * 3);
+  }
+  const geoGalaxies = new THREE.BufferGeometry();
+  geoGalaxies.setAttribute('position', new THREE.BufferAttribute(coords, 3));
+  const galaxies = new THREE.Points(geoGalaxies,
+    new THREE.PointsMaterial({ color: 0xEF9F27, size: 0.07, transparent: true, opacity: 0, depthWrite: false }));
+
+  univers.add(surface, grille, galaxies);
+
+  const chaud = new THREE.Color(0xD85A30), froid = new THREE.Color(0x1D9E75);
+
+  function afficher(v) {
+    const ep = epoques.find(x => v <= x.b) || epoques[epoques.length - 1];
+    const f = borner((v - ep.a) / (ep.b - ep.a));
+    univers.scale.setScalar(ep.r0 + (ep.r1 - ep.r0) * Math.pow(f, ep.e));
+
+    // Passage du plasma opaque à l'univers transparent
+    const k = borner((v - 23) / 4);
+    surface.material.color.copy(chaud).lerp(froid, k);
+    surface.material.opacity = 0.9 - 0.78 * k;
+    grille.material.opacity = 0.4 * k;
+    galaxies.material.opacity = borner((v - 40) / 15);
+
+    let age;
+    if (v <= 0) age = 'Big Bang';
+    else if (!ep.y0) age = 'environ 10⁻³² seconde';
+    else {
+      age = formaterAge(ep.y0 * Math.pow(ep.y1 / ep.y0, f));
+      if (v >= 100) age += " (aujourd'hui)";
+    }
+    $('epoque').textContent = ep.nom;
+    $('description').textContent = ep.texte;
+    $('age').textContent = age;
+  }
+
+  // Commandes
+  const curseur = $('temps');
+  let enLecture = false, position = 0;
+
+  function lire(actif) {
+    enLecture = actif;
+    $('lecture').textContent = actif ? 'Pause' : 'Lecture';
+  }
+  $('lecture').addEventListener('click', () => {
+    if (!enLecture && position >= 100) position = 0;
+    lire(!enLecture);
+  });
+  curseur.addEventListener('input', () => {
+    lire(false);
+    position = Number(curseur.value);
+    afficher(position);
+  });
+
+  let glisse = false, px = 0, py = 0;
+  boite.addEventListener('pointerdown', e => {
+    glisse = true; px = e.clientX; py = e.clientY;
+    boite.style.cursor = 'grabbing';
+    boite.setPointerCapture(e.pointerId);
+  });
+  boite.addEventListener('pointermove', e => {
+    if (!glisse) return;
+    univers.rotation.y += (e.clientX - px) * 0.01;
+    univers.rotation.x = Math.max(-1.4, Math.min(1.4, univers.rotation.x + (e.clientY - py) * 0.01));
+    px = e.clientX; py = e.clientY;
+  });
+  const relacher = () => { glisse = false; boite.style.cursor = 'grab'; };
+  boite.addEventListener('pointerup', relacher);
+  boite.addEventListener('pointercancel', relacher);
+
+  // Animation : environ 27 s du Big Bang à aujourd'hui
+  const calme = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let precedent = performance.now();
+  function boucle(maintenant) {
+    requestAnimationFrame(boucle);
+    const dt = Math.max(0, Math.min(0.1, (maintenant - precedent) / 1000));
+    precedent = maintenant;
+    if (enLecture) {
+      position = Math.min(100, position + dt * 3.75);
+      curseur.value = position;
+      afficher(position);
+      if (position >= 100) lire(false);
+    }
+    if (!glisse && !calme) univers.rotation.y += dt * 0.18;
+    rendu.render(scene, camera);
+  }
+  afficher(0);
+  requestAnimationFrame(boucle);
+})();
+</script>
+</body>
+</html>
