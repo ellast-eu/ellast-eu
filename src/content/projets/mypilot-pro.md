@@ -1,6 +1,7 @@
 ---
 title: My Pilot Professional Edition
 summary: "L'outil que j'ai conçu pour piloter mon activité au quotidien : dossiers, échéances, points de vigilance et temps passé, au même endroit."
+repo: My-Pilot-Professional-Edition
 demo: /demos/mypilot-pro.html
 status: actif
 stack: [HTML, JavaScript]
